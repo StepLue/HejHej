@@ -4,6 +4,46 @@
 //              pl (Plural), bsp (Beispielsatz sv), bspDe (Beispielsatz de), tipp (Aussprache/Hinweis)
 
 window.KURS = {
+
+  // Kleines Wörterbuch für die Antipp-Übersetzung in Dialogen und Sätzen
+  // (ergänzt die Lektionswörter um häufige Funktionswörter und Verbformen)
+  glossar: {
+    "aldrig": "nie", "att": "zu / dass", "automaten": "der Automat", "appen": "die App", "balkong": "Balkon",
+    "betala": "bezahlen", "blir": "wird", "det blir": "das macht", "bra": "gut", "brr": "brr!", "centralstationen": "der Hauptbahnhof",
+    "den": "der/die/das; sie (für en-Wörter)", "det": "es / das", "detsamma": "gleichfalls", "din": "dein(e)", "ditt": "dein", "dina": "deine",
+    "då": "dann / da", "eftermiddagen": "der Nachmittag", "eller": "oder", "en": "ein(e)", "ett": "ein(e)", "femtio": "fünfzig",
+    "fint": "schön", "fram": "vorwärts", "från": "aus / von", "för": "für / zu", "grader": "Grad", "gör": "macht / tust",
+    "göteborg": "Göteborg (Stadt)", "ha": "haben", "halv": "halb", "havet": "das Meer", "hon": "sie", "han": "er", "hur": "wie",
+    "i": "in", "instrument": "Instrument", "jättefin": "super schön", "kallt": "kalt", "kanske": "vielleicht", "klockan": "die Uhr / um … Uhr",
+    "kommer": "komme / kommt", "kort": "Karte", "kostar": "kostet", "köper": "kauft", "ligger": "liegt", "länge": "lange",
+    "läser": "lese / liest", "med": "mit", "men": "aber", "mig": "mich / mir", "minus": "minus", "minuter": "Minuten",
+    "mycket": "viel / sehr", "nya": "neue", "något": "irgendein / etwas", "och": "und", "piano": "Klavier", "på": "auf / an / am",
+    "rakt": "gerade", "sedan": "dann / danach", "sent": "spät", "ses": "sehen uns", "vi ses": "wir sehen uns", "självklart": "selbstverständlich",
+    "ska": "werde / sollen", "skogen": "der Wald", "spelar": "spiele / spielt", "spännande": "spannend", "stort": "groß", "styck": "Stück",
+    "sverige": "Schweden", "så": "so", "tid": "Zeit", "till": "zu / nach", "trevligt": "nett, schön", "träffas": "sich treffen",
+    "tyskland": "Deutschland", "vad": "was", "var": "wo", "vi": "wir", "ni": "ihr", "de": "sie (Mehrzahl)", "älskar": "liebe / liebt", "är": "bin / bist / ist / sind",
+    "anna": "Anna (Name)", "erik": "Erik (Name)", "lisa": "Lisa (Name)", "lars": "Lars (Name)", "eva": "Eva (Name)", "ella": "Ella (Name)",
+    "bor": "wohne / wohnt", "har": "habe / hat", "heter": "heiße / heißt", "vill": "will", "kan": "kann", "mår": "geht es (Befinden)",
+    "tar": "nehme / nimmt", "äter": "esse / isst", "sover": "schlafe / schläft", "arbetar": "arbeite / arbeitet", "vaknar": "wache auf",
+    "står": "steht", "katten": "die Katze", "bussen": "der Bus", "tåget": "der Zug", "går": "geht / fährt", "trött": "müde",
+    "här": "hier", "malmö": "Malmö (Stadt)", "fotboll": "Fußball", "glas": "Glas", "glaset": "das Glas", "gott": "gut (lecker)"
+  },
+
+  // Lautguide für den Bereich Aussprache. "muster" ist ein regulärer Ausdruck für Beispielwörter aus den Lektionen.
+  laute: [
+    { id: "aa", zeichen: "å", titel: "å – ein langes o", text: "Klingt wie das o in „Sohn“, kurz wie in „Sonne“.", muster: "å" },
+    { id: "ae", zeichen: "ä", titel: "ä – wie im Deutschen", text: "Wie ä in „Bär“. Vor r wird es noch offener (wie in „där“).", muster: "ä" },
+    { id: "oe", zeichen: "ö", titel: "ö – wie im Deutschen", text: "Wie ö in „schön“. Vor r offener: „dörr“ (Tür).", muster: "ö" },
+    { id: "y", zeichen: "y", titel: "y – ein sehr spitzes ü", text: "Zunge wie beim i, Lippen stark gerundet. Spitzer als das deutsche ü.", muster: "y" },
+    { id: "u", zeichen: "u", titel: "u – zwischen ü und u", text: "Das lange schwedische u gibt es im Deutschen nicht: Lippen eng spitzen, fast wie ü. „hus“ klingt etwa wie „hüs“.", muster: "u" },
+    { id: "o", zeichen: "o", titel: "o – oft wie u", text: "Ein langes o klingt meist wie das deutsche u: „sol“ ≈ „suhl“, „bok“ ≈ „buhk“.", muster: "(?<![a-zåäö])(sol|bok|stol|bor|stor|ost|sko)(?![a-zåäö])" },
+    { id: "sj", zeichen: "sj", titel: "Der sj-Laut", text: "Typisch schwedisch: ein gehauchtes „hw“, irgendwo zwischen sch und f. Geschrieben als sj, skj, stj, -tion oder sk vor e, i, y, ä, ö.", muster: "sj|skj|stj|tion|sk[eiyäö]" },
+    { id: "tj", zeichen: "tj", titel: "Der tj-Laut", text: "Wie das „ch“ in „ich“. Geschrieben als tj, kj oder k vor e, i, y, ä, ö: tjugo, kök.", muster: "tj|kj|(?<![a-zåäö])k[eiyäö]" },
+    { id: "g", zeichen: "g", titel: "g wird zu j", text: "Vor e, i, y, ä, ö spricht man g wie j: „gärna“ ≈ „järna“. Nach l und r am Wortende ebenso.", muster: "(?<![a-zåäö])g[eiyäö]|[lr]g(?![a-zåäö])" },
+    { id: "rs", zeichen: "rs", titel: "r verschmilzt", text: "r + s klingt wie „sch“ (torsdag ≈ „toschda“). Auch rt, rd, rn verschmelzen zu einem Laut mit zurückgebogener Zunge.", muster: "r[stdn]|r s" },
+    { id: "stumm", zeichen: "(g)", titel: "Stumme Buchstaben", text: "Oft nicht gesprochen: das g in „jag“ und „-dag“, das d in „trädgård“, das k in „och“ wird kurz. „det“ klingt oft wie „de“.", muster: "(?<![a-zåäö])(jag|det|och)(?![a-zåäö])|dag(?![a-zåäö])|trädgård" },
+    { id: "melodie", zeichen: "♪", titel: "Die Melodie", text: "Schwedisch „singt“: Viele zweisilbige Wörter haben einen doppelten Tonakzent – erst runter, dann wieder hoch (z. B. „flicka“, „gärna“). Am besten lernt man das durch viel Hören und Nachsprechen.", muster: "" }
+  ],
   stufen: [
     { id: "A1", titel: "A1 – Grundlagen", untertitel: "Erste Schritte für Urlaub und Alltag" },
     { id: "A2", titel: "A2 – Alltag & Reisen", untertitel: "Sicher unterwegs und im Gespräch" }

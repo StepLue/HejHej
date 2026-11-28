@@ -350,3 +350,23 @@ p { margin: 0 0 .7em; }
 .flipkarte .trenner { height: 1px; background: var(--linie); margin: 16px 0; }
 .tipp-drehen { margin-top: 14px; }
 [hidden] { display: none !important; }
+
+/* ---------- Üben ---------- */
+.bottomnav { grid-template-columns: repeat(5, 1fr); }
+.bottomnav .nav-de { font-size: .7rem; }
+.lektion .nr.ic { background: var(--gelb-hell); font-size: 1.3rem; }
+.laut-zeichen {
+  flex: none; min-width: 42px; height: 42px; padding: 0 6px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--blau); color: var(--gelb); font-weight: 800; font-size: 1.2rem;
+}
+.nr-klein { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--blau-hell); color: var(--blau-dunkel); font-weight: 800; font-size: .85rem; }
+.tw { cursor: pointer; border-radius: 4px; padding: 0 1px; transition: background .15s; }
+.tw:active, .tw.an { background: var(--gelb); color: var(--blau-dunkel); }
+.glosse {
+  position: fixed; left: 12px; right: 12px; bottom: calc(var(--nav-h) + 12px + env(safe-area-inset-bottom)); z-index: 25;
+  max-width: 656px; margin: 0 auto; background: var(--karte); border-radius: 16px; padding: 14px 16px;
+  box-shadow: 0 8px 30px rgba(22,63,98,.25); border-top: 4px solid var(--gelb);
+}
+textarea.eingabe { resize: none; font-family: inherit; }
+.diktat u { text-decoration: none; background: var(--gelb); border-radius: 3px; padding: 0 2px; }
+.lektion .wachsen { flex: 1; min-width: 0; }

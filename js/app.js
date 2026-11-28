@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "1.3.0";
+  const APP_VERSION = "1.4.0";
   const SPEICHER = "hejhej-v1";
   const INTERVALLE = [0, 1, 3, 7, 14, 30]; // Tage je Kasten 1–5
   const BESTANDEN = 0.8;
@@ -141,8 +141,8 @@
     $("#bottomnav").classList.toggle("versteckt", uebung);
     $(".topbar").classList.toggle("versteckt", uebung);
     app.classList.toggle("uebung", uebung);
-    document.querySelectorAll(".bottomnav button").forEach(b => b.classList.toggle("an", b.dataset.nav === seite || (seite === "lektion" && b.dataset.nav === "kurs") || (seite === "wortliste" && b.dataset.nav === "wiederholen")));
-    const f = { heute: seiteHeute, kurs: seiteKurs, lektion: seiteLektion, wiederholen: seiteVokabeln, wortliste: seiteWortliste, statistik: seiteStatistik, einstellungen: seiteEinstellungen }[seite];
+    document.querySelectorAll(".bottomnav button").forEach(b => b.classList.toggle("an", b.dataset.nav === seite || (seite === "lektion" && b.dataset.nav === "kurs") || (seite === "wortliste" && b.dataset.nav === "wiederholen") || ((seite.startsWith("ueb-") || seite === "dialog") && b.dataset.nav === "ueben")));
+    const f = { heute: seiteHeute, kurs: seiteKurs, lektion: seiteLektion, wiederholen: seiteVokabeln, wortliste: seiteWortliste, ueben: seiteUeben, "ueb-aussprache": seiteUebAussprache, "ueb-grammatik": seiteUebGrammatik, "ueb-saetze": seiteUebSaetze, "ueb-hoeren": seiteUebHoeren, "ueb-dialoge": seiteUebDialoge, "ueb-kultur": seiteUebKultur, dialog: seiteDialog, statistik: seiteStatistik, einstellungen: seiteEinstellungen }[seite];
     if (f) f(param);
     window.scrollTo(0, 0);
   }
@@ -457,7 +457,7 @@
   function kopf() {
     const s = sitzung;
     const proz = Math.round(s.i / s.schritte.length * 100);
-    const titel = { lektion: "Lektion " + (s.lekt && s.lekt.nr), abschluss: "Abschlusstest", einstufung: "Einstufungstest", stufe: (s.stufe || "") + "-Abschlusstest", wdh: "Wiederholen", frei: "Freies Üben", trainer: "Vokabeltrainer" }[s.art];
+    const titel = s.titel || { lektion: "Lektion " + (s.lekt && s.lekt.nr), abschluss: "Abschlusstest", einstufung: "Einstufungstest", stufe: (s.stufe || "") + "-Abschlusstest", wdh: "Wiederholen", frei: "Freies Üben", trainer: "Vokabeltrainer" }[s.art];
     return `<div class="fortschritt"><button class="schliessen" id="x" aria-label="Beenden">×</button>
             <div class="balken"><div style="width:${proz}%"></div></div><span class="klein">${esc(titel)}</span></div>`;
   }
@@ -470,7 +470,7 @@
     const s = sitzung;
     if (s.i >= s.schritte.length) return sitzungEnde();
     const a = s.schritte[s.i];
-    const f = { info: zInfo, lernen: zLernen, mc: zMc, hoeren: zHoeren, tippen: zTippen, satzbau: zSatzbau, sprechen: zSprechen, dialog: zDialog, flip: zFlip, formtippen: zFormTippen }[a.typ];
+    const f = { info: zInfo, lernen: zLernen, mc: zMc, hoeren: zHoeren, tippen: zTippen, satzbau: zSatzbau, sprechen: zSprechen, dialog: zDialog, flip: zFlip, formtippen: zFormTippen, hoersatz: zHoersatz, diktat: zDiktat }[a.typ];
     f(a);
     verbindeKopf();
     window.scrollTo(0, 0);
@@ -752,7 +752,7 @@
       <button class="btn leise breit" id="skip" style="margin-top:14px">Jetzt nicht sprechen</button>`;
     if (S.einst.auto) setTimeout(() => sprich(w.sv), 300);
     let versuche = 0;
-    $("#skip").onclick = weiter;
+    $("#skip").onclick = () => { if (versuche && sitzung.art !== "lektion") sitzung.max++; weiter(); };
     $("#mik").onclick = () => {
       if ("speechSynthesis" in window) speechSynthesis.cancel();
       let r;
@@ -765,7 +765,7 @@
         const alt = Array.from(ev.results[0]).map(x => x.transcript);
         const best = Math.max(...alt.map(t => aehnlich(t, w.sv)));
         versuche++;
-        if (best >= 0.75) { zaehlen(); feedback(true, LOB[Math.floor(Math.random() * LOB.length)], "Verstanden: <i>" + esc(alt[0]) + "</i>"); }
+        if (best >= 0.75) { zaehlen(); if (sitzung.art !== "lektion") { sitzung.max++; sitzung.punkte++; } feedback(true, LOB[Math.floor(Math.random() * LOB.length)], "Verstanden: <i>" + esc(alt[0]) + "</i>"); }
         else {
           $("#erk").innerHTML = "Verstanden: <i>" + esc(alt[0]) + "</i> – versuch es nochmal." + (versuche >= 2 ? "" : "");
           if (versuche >= 2) $("#skip").textContent = "Weiter";
@@ -893,13 +893,16 @@
     app.innerHTML = `
       <div class="karte ergebnis">
         <div class="gross" style="font-size:2.6rem">${proz >= 80 ? "🌟" : "👍"}</div>
-        <h1>${s.art === "wdh" ? "Wiederholung fertig!" : s.art === "trainer" ? "Training fertig!" : "Gut geübt!"}</h1>
+        <h1>${s.art === "wdh" ? "Wiederholung fertig!" : s.art === "trainer" ? "Training fertig!" : "Bra övat!"}</h1>
         <div class="prozent">${proz} %</div>
         <p class="klein">${s.punkte} von ${s.max} Antworten richtig</p>
         <p>${s.art === "wdh" ? "Gewusste Wörter rücken einen Kasten weiter und kommen seltener. Falsche fangen wieder vorne an." : s.art === "trainer" ? "Falsche Wörter liegen jetzt wieder in Kasten 1 und kommen bei der nächsten Wiederholung dran." : ""}</p>
       </div>
       <button class="btn breit" id="e-weiter">Fertig</button>`;
-    $("#e-weiter").onclick = () => { const art = s.art; sitzung = null; zeige(art === "trainer" ? "wiederholen" : "heute"); };
+    $("#e-weiter").onclick = () => {
+      const art = s.art, z = (s.zurueck || "").split(":"); sitzung = null;
+      if (art === "ueb") zeige(z[0], z[1]); else zeige(art === "trainer" ? "wiederholen" : "heute");
+    };
   }
 
   // ------------------------------------------------------------------ Seite: Vokabeln (Ordförråd)
@@ -1028,6 +1031,339 @@
     liste();
     $("#wl-suche").oninput = e => { wlSuche = e.target.value; liste(); };
     app.querySelectorAll("[data-wl]").forEach(b => b.onclick = () => { wlThema = b.dataset.wl; seiteWortliste(); });
+  }
+
+  // ------------------------------------------------------------------ Bereich: Üben (Öva)
+  // Alle Inhalte kommen aus den freigeschalteten Lektionen – der Bereich wächst mit dem Kurs.
+  const GLOSSAR = KURS.glossar || {};
+  const LEX = {};
+  LEKTIONEN.forEach(l => (l.woerter || []).forEach(w => [w.sv, w.best, w.pl].filter(Boolean).forEach(f => {
+    const t = normal(f).split(" ");
+    if (t.length === 1) { if (!LEX[t[0]]) LEX[t[0]] = w; }
+    else if (t.length === 2 && ["jag", "det", "till", "på"].includes(t[0]) && !LEX[t[1]]) LEX[t[1]] = w;
+  })));
+  function nachschlagen(tok) {
+    const t = normal(tok);
+    if (!t) return null;
+    if (LEX[t]) { const w = LEX[t]; return { sv: mitArtikel(w), de: w.de, form: t !== normal(w.sv) ? t : "" }; }
+    if (GLOSSAR[t]) return { sv: t, de: GLOSSAR[t] };
+    return null;
+  }
+
+  const freieLektionen = () => LEKTIONEN.filter(l => !l.bald && lektionFrei(l));
+  const freieWoerter = () => freieLektionen().reduce((a, l) => a.concat(l.woerter), []);
+  function freieSaetze() {
+    const out = [];
+    freieLektionen().forEach(l => {
+      l.dialog.zeilen.forEach(z => out.push({ sv: z.sv, de: z.de, lekt: l.id }));
+      l.woerter.forEach(w => { if (w.bsp) out.push({ sv: w.bsp, de: w.bspDe, lekt: l.id }); });
+    });
+    return out;
+  }
+  const wortzahl = s => normal(s).split(" ").length;
+  const einSatz = s => (s.trim().match(/[.!?]/g) || []).length <= 1;
+  function satzbauPool() {
+    const out = [];
+    freieLektionen().forEach(l => {
+      const vok = l.woerter.map(w => w.sv).filter(x => !x.includes(" "));
+      const extra = sv => { const drin = normal(sv).split(" "); const c = vok.filter(v => !drin.includes(normal(v))); return c.length ? [c[Math.floor(Math.random() * c.length)]] : []; };
+      l.satzbau.forEach(s => out.push({ sv: s.sv, de: s.de, extra: s.extra || [] }));
+      l.dialog.zeilen.concat(l.woerter.filter(w => w.bsp).map(w => ({ sv: w.bsp, de: w.bspDe })))
+        .filter(z => einSatz(z.sv) && wortzahl(z.sv) >= 3 && wortzahl(z.sv) <= 8)
+        .forEach(z => { const sv = z.sv.replace(/[.,!?]/g, "").trim(); out.push({ sv, de: z.de.replace(/[.!]$/, ""), extra: extra(sv) }); });
+    });
+    const gesehen = new Set();
+    return out.filter(x => { const k = normal(x.sv); if (gesehen.has(k)) return false; gesehen.add(k); return true; });
+  }
+  function lautBeispiele(laut, n) {
+    if (!laut.muster) return [];
+    const re = new RegExp(laut.muster, "i");
+    const gesehen = new Set();
+    return freieWoerter().filter(w => re.test(w.sv) && !gesehen.has(w.sv) && gesehen.add(w.sv))
+      .sort((a, b) => wortzahl(a.sv) - wortzahl(b.sv)).slice(0, n || 99);
+  }
+
+  function starteUeb(titel, schritte, zurueck) {
+    if (!schritte.length) return;
+    sitzung = { art: "ueb", titel, zurueck: zurueck || "ueben", schritte, i: 0, punkte: 0, max: 0 };
+    zeige("uebung"); schritt();
+  }
+  function sprechOderHoeren(w) { return SR ? { typ: "sprechen", wortId: w.id } : hoerenAusWort(w); }
+  function hoersatzAufgabe(z, pool) {
+    const andere = mischen(pool.filter(x => x.de !== z.de)).slice(0, 3);
+    const opts = mischen([z].concat(andere));
+    return { typ: "hoersatz", sv: z.sv, de: z.de, optionen: opts.map(o => o.de), richtig: opts.indexOf(z), loesung: z.de };
+  }
+
+  // --- Übersicht
+  function seiteUeben() {
+    const fl = freieLektionen(), alle = LEKTIONEN.filter(l => !l.bald);
+    const gr = fl.reduce((n, l) => n + l.grammatik.uebungen.length, 0);
+    const bereiche = [
+      ["ueb-aussprache", "🗣️", "Aussprache", `${KURS.laute.length} Laute · Hören & Nachsprechen`],
+      ["ueb-grammatik", "💡", "Grammatik", `${fl.length} Themen · ${gr} Übungen`],
+      ["ueb-saetze", "🧩", "Sätze bauen", `${satzbauPool().length} Sätze`],
+      ["ueb-hoeren", "👂", "Hören & Diktat", `${freieSaetze().length} Sätze`],
+      ["ueb-dialoge", "💬", "Dialoge lesen", `${fl.length} Dialoge · Wörter antippen`],
+      ["ueb-kultur", "🇸🇪", "Kultur", `${fl.length} Kärtchen`]
+    ];
+    app.innerHTML = `
+      <h1>Üben</h1>
+      <p class="klein">Öva – gezielt trainieren. Hier ist alles aus deinen freigeschalteten Lektionen (${fl.length} von ${alle.length}). Mit jeder neuen Lektion kommt mehr dazu.</p>
+      ${bereiche.map(([z, ic, t, sub]) => `<button class="lektion" data-nav="${z}">
+          <span class="nr ic">${ic}</span>
+          <span class="wachsen"><span class="titel">${t}</span><br><span class="klein">${sub}</span></span>
+          <span class="klein">→</span>
+        </button>`).join("")}
+    `;
+  }
+  const zurueck = (ziel = "ueben", text = "Üben") => `<button class="btn leise" data-nav="${ziel}">← ${text}</button>`;
+
+  // --- Aussprache
+  function seiteUebAussprache() {
+    const W = freieWoerter();
+    app.innerHTML = `${zurueck()}
+      <h1>Aussprache</h1>
+      <p class="klein">Uttal – hören, nachsprechen, Laute verstehen.</p>
+      <div class="karte">
+        ${SR ? `<button class="btn breit" id="a-sprechen">🎤 Nachsprechen · 8 Wörter</button>` : `<div class="hinweis" style="margin:0 0 10px">Spracherkennung ist auf diesem Gerät nicht verfügbar – Nachsprechen geht am besten in Chrome auf Android.</div>`}
+        <button class="btn breit zweit" id="a-hoeren" style="margin-top:10px">👂 Welches Wort hörst du? · 10 Wörter</button>
+      </div>
+      <div class="sektion-titel">Lautguide</div>
+      <div class="karte" style="padding:4px 14px">
+        ${KURS.laute.map(l => { const bsp = lautBeispiele(l, 8); return `
+          <details class="wl-eintrag"><summary>
+            <span class="laut-zeichen">${esc(l.zeichen)}</span>
+            <span class="wachsen"><b>${esc(l.titel)}</b>${bsp.length ? `<br><span class="klein">${bsp.length} Beispiel${bsp.length === 1 ? "" : "e"} aus deinen Lektionen</span>` : ""}</span>
+          </summary>
+          <div class="wl-details">
+            <p>${esc(l.text)}</p>
+            ${bsp.length ? `<div class="liste-woerter">${bsp.map(w => `<button class="chip thema" data-sprich="${esc(w.sv)}">▶ ${esc(w.sv)}</button>`).join("")}</div>
+              <button class="btn zweit breit" data-laut="${l.id}" style="margin-top:12px">Diesen Laut üben</button>` : ""}
+          </div></details>`; }).join("")}
+      </div>`;
+    const sp = $("#a-sprechen"); if (sp) sp.onclick = () => starteUeb("Nachsprechen", zufall(W.filter(w => w.sv.length > 2), 8).map(w => ({ typ: "sprechen", wortId: w.id })), "ueb-aussprache");
+    $("#a-hoeren").onclick = () => starteUeb("Hörtraining", zufall(W, 10).map(hoerenAusWort), "ueb-aussprache");
+    app.querySelectorAll("[data-laut]").forEach(b => b.onclick = () => {
+      const l = KURS.laute.find(x => x.id === b.dataset.laut);
+      const bsp = zufall(lautBeispiele(l), 6);
+      starteUeb("Laut „" + l.zeichen + "“", bsp.map(sprechOderHoeren).concat(zufall(bsp, 3).map(hoerenAusWort)), "ueb-aussprache");
+    });
+  }
+
+  // --- Grammatik
+  function seiteUebGrammatik() {
+    const fl = freieLektionen();
+    app.innerHTML = `${zurueck()}
+      <h1>Grammatik</h1>
+      <p class="klein">Alle Regeln aus deinen Lektionen zum Nachlesen und Üben.</p>
+      <button class="btn breit gelb" id="g-mix">Gemischtes Training · 10 Aufgaben</button>
+      <div class="sektion-titel">Themen</div>
+      <div class="karte" style="padding:4px 14px">
+        ${fl.map(l => `<details class="wl-eintrag"><summary>
+            <span class="nr-klein">${l.nr}</span>
+            <span class="wachsen"><b>${esc(l.grammatik.titel)}</b><br><span class="klein">${esc(l.titel)} · ${l.grammatik.uebungen.length} Übungen</span></span>
+          </summary>
+          <div class="wl-details"><div class="info-text">${esc(l.grammatik.text)}</div>
+            <button class="btn zweit breit" data-gr="${l.id}" style="margin-top:12px">Dieses Thema üben</button></div>
+        </details>`).join("")}
+      </div>`;
+    $("#g-mix").onclick = () => {
+      const alle = fl.reduce((a, l) => a.concat(l.grammatik.uebungen), []);
+      starteUeb("Grammatik", zufall(alle, 10).map(grammatikMc), "ueb-grammatik");
+    };
+    app.querySelectorAll("[data-gr]").forEach(b => b.onclick = () => {
+      const l = LEKTIONEN.find(x => x.id === b.dataset.gr);
+      starteUeb("Grammatik " + l.nr, mischen(l.grammatik.uebungen).map(grammatikMc), "ueb-grammatik");
+    });
+  }
+
+  // --- Sätze bauen
+  function seiteUebSaetze() {
+    const pool = satzbauPool();
+    app.innerHTML = `${zurueck()}
+      <h1>Sätze bauen</h1>
+      <p class="klein">Bring die Wörter in die richtige Reihenfolge. Achte auf das Verb an Position 2! Ein Wort ist immer zu viel.</p>
+      <div class="karte">
+        <h3>${pool.length} Sätze aus deinen Lektionen</h3>
+        <p class="klein">Aus den Übungen, Beispielsätzen und Dialogen.</p>
+        <button class="btn breit gelb" id="s-start">Los geht's · 8 Sätze</button>
+      </div>`;
+    $("#s-start").onclick = () => starteUeb("Sätze bauen", zufall(pool, 8).map(s => ({ typ: "satzbau", sv: s.sv, de: s.de, extra: s.extra })), "ueb-saetze");
+  }
+
+  // --- Hören & Diktat
+  function seiteUebHoeren() {
+    const pool = freieSaetze();
+    const kurz = pool.filter(z => wortzahl(z.sv) <= 7);
+    app.innerHTML = `${zurueck()}
+      <h1>Hören & Diktat</h1>
+      <p class="klein">Ganze Sätze verstehen – erst wählen, dann selbst schreiben.</p>
+      <div class="karte">
+        <h3>👂 Hörverständnis</h3>
+        <p class="klein">Du hörst einen Satz und wählst die passende Übersetzung.</p>
+        <button class="btn breit" id="h-hv">Starten · 8 Sätze</button>
+      </div>
+      <div class="karte">
+        <h3>✍️ Diktat</h3>
+        <p class="klein">Du hörst einen kurzen Satz und schreibst ihn auf Schwedisch. Groß-/Kleinschreibung und Satzzeichen sind egal.</p>
+        <button class="btn breit" id="h-dk">Starten · 6 Sätze</button>
+      </div>
+      ${"speechSynthesis" in window ? "" : `<div class="hinweis">Ohne Sprachausgabe funktioniert dieser Bereich leider nicht.</div>`}`;
+    $("#h-hv").onclick = () => starteUeb("Hörverständnis", zufall(pool, 8).map(z => hoersatzAufgabe(z, pool)), "ueb-hoeren");
+    $("#h-dk").onclick = () => starteUeb("Diktat", zufall(kurz, 6).map(z => ({ typ: "diktat", sv: z.sv, de: z.de })), "ueb-hoeren");
+  }
+
+  // --- Dialoge
+  function seiteUebDialoge() {
+    app.innerHTML = `${zurueck()}
+      <h1>Dialoge lesen</h1>
+      <p class="klein">Lesen, anhören, und jedes Wort antippen für die Übersetzung.</p>
+      ${freieLektionen().map(l => `<button class="lektion" data-dialog="${l.id}">
+          <span class="nr">${l.nr}</span>
+          <span class="wachsen"><span class="titel">${esc(l.dialog.titel)}</span><br><span class="klein">${esc(l.titel)} · ${l.dialog.zeilen.length} Zeilen</span></span>
+          <span class="klein">→</span>
+        </button>`).join("")}`;
+    app.querySelectorAll("[data-dialog]").forEach(b => b.onclick = () => zeige("dialog", b.dataset.dialog));
+  }
+
+  function tippbar(text) {
+    return text.split(/(\s+)/).map(t => {
+      if (/^\s+$/.test(t)) return t;
+      const m = t.match(/^([„"(]*)(.*?)([.,!?…:;)"“]*)$/);
+      return `${esc(m[1])}<span class="tw" data-tw="${esc(m[2])}">${esc(m[2])}</span>${esc(m[3])}`;
+    }).join("");
+  }
+
+  function seiteDialog(id) {
+    const l = LEKTIONEN.find(x => x.id === id);
+    if (!l) return zeige("ueb-dialoge");
+    const d = l.dialog;
+    const sprecher = [...new Set(d.zeilen.map(z => z.wer))];
+    app.innerHTML = `${zurueck("ueb-dialoge", "Dialoge")}
+      <div class="klein">Lektion ${l.nr} · ${esc(l.titel)}</div>
+      <div class="zeile" style="margin:4px 0 6px"><h1 class="wachsen" style="margin:0">${esc(d.titel)}</h1>
+        <button class="btn zweit" id="alle">▶ Alles</button></div>
+      <p class="klein">Tippe auf ein Wort für die Übersetzung.</p>
+      <div id="zeilen">${d.zeilen.map((z, i) => `
+        <div class="dialog-zeile ${sprecher.indexOf(z.wer) % 2 ? "rechts" : ""}">
+          ${playKnopf(z.sv, "klein-play")}
+          <div class="blase"><div class="wer">${esc(z.wer)}</div><div class="sv tippsatz">${tippbar(z.sv)}</div><div class="ueb" hidden>${esc(z.de)}</div></div>
+        </div>`).join("")}</div>
+      <div class="btn-reihe">
+        <button class="btn zweit" id="ueb">Übersetzung zeigen</button>
+        <button class="btn" id="fragen">Fragen beantworten</button>
+      </div>
+      <div style="height:130px"></div>
+      <div id="glosse" class="glosse" hidden></div>`;
+    let an = false;
+    $("#ueb").onclick = () => { an = !an; app.querySelectorAll(".ueb").forEach(u => u.hidden = !an); $("#ueb").textContent = an ? "Übersetzung ausblenden" : "Übersetzung zeigen"; };
+    $("#fragen").onclick = () => starteUeb("Dialog " + l.nr, d.fragen.map(dialogFrage), "dialog:" + l.id);
+    $("#alle").onclick = () => {
+      if (!("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      const els = app.querySelectorAll(".dialog-zeile");
+      d.zeilen.forEach((z, i) => {
+        const u = new SpeechSynthesisUtterance(z.sv);
+        u.lang = "sv-SE"; if (svStimme) u.voice = svStimme; u.rate = S.einst.tempo;
+        u.onstart = () => { els.forEach(e => e.classList.remove("aktiv")); els[i] && els[i].classList.add("aktiv"); };
+        u.onend = () => { if (i === d.zeilen.length - 1) els.forEach(e => e.classList.remove("aktiv")); };
+        speechSynthesis.speak(u);
+      });
+    };
+    verbindeTippwoerter();
+  }
+
+  document.addEventListener("click", e => {
+    const g = $("#glosse");
+    if (g && !g.hidden && !e.target.closest("#glosse") && !e.target.closest(".tw")) {
+      g.hidden = true; app.querySelectorAll(".tw.an").forEach(x => x.classList.remove("an"));
+    }
+  });
+  function verbindeTippwoerter() {
+    const g = $("#glosse");
+    app.querySelectorAll(".tw").forEach(s => s.onclick = e => {
+      e.stopPropagation();
+      app.querySelectorAll(".tw.an").forEach(x => x.classList.remove("an"));
+      s.classList.add("an");
+      const tok = s.dataset.tw, r = nachschlagen(tok);
+      g.innerHTML = `<div class="zeile"><div class="wachsen">
+          <div class="sv" style="font-size:1.15rem">${esc(tok)}</div>
+          <div>${r ? `${r.form || normal(r.sv) !== normal(tok) ? `<span class="klein">${esc(r.sv)} · </span>` : ""}${esc(r.de)}` : '<span class="klein">Noch nicht im Wörterbuch</span>'}</div>
+        </div>${playKnopf(tok, "klein-play")}<button class="schliessen" id="g-zu" aria-label="Schließen">×</button></div>`;
+      g.hidden = false;
+      sprich(tok);
+      $("#g-zu").onclick = () => { g.hidden = true; s.classList.remove("an"); };
+    });
+  }
+
+  // --- Kultur
+  function seiteUebKultur() {
+    app.innerHTML = `${zurueck()}
+      <h1>Kultur</h1>
+      <p class="klein">Kleine Einblicke in den schwedischen Alltag – zu jeder Lektion eins.</p>
+      ${freieLektionen().map(l => `<div class="karte akzent">
+          <div class="klein">Lektion ${l.nr} · ${esc(l.titel)}</div>
+          <h3>${esc(l.kultur.titel)}</h3>
+          <p style="margin:0">${esc(l.kultur.text)}</p>
+        </div>`).join("")}`;
+  }
+
+  // --- Aufgabe: Satz hören, Übersetzung wählen
+  function zHoersatz(a) {
+    app.innerHTML = kopf() + `
+      <div class="phase">Hörverständnis</div>
+      <div class="aufgabe">Was bedeutet der Satz?</div>
+      <div class="play-reihe">${playKnopf(a.sv)}${playKnopf(a.sv, "langsam")}</div>
+      <div class="optionen">${a.optionen.map((o, i) => `<button class="option" data-i="${i}">${esc(o)}</button>`).join("")}</div>`;
+    setTimeout(() => sprich(a.sv), 300);
+    app.querySelectorAll(".option").forEach(b => b.onclick = () => {
+      const ok = +b.dataset.i === a.richtig;
+      app.querySelectorAll(".option").forEach(x => { x.disabled = true; });
+      b.classList.add(ok ? "richtig" : "falsch");
+      app.querySelectorAll(".option")[a.richtig].classList.add("richtig");
+      auswerten(a, ok, a.de, `<span class="sv">${esc(a.sv)}</span>`);
+      if (!ok) $(".feedback .text").innerHTML += `<br><span class="sv">${esc(a.sv)}</span>`;
+    });
+  }
+
+  // --- Aufgabe: Diktat
+  function zDiktat(a) {
+    app.innerHTML = kopf() + `
+      <div class="phase">Diktat</div>
+      <div class="aufgabe">Schreib auf, was du hörst.</div>
+      <div class="play-reihe">${playKnopf(a.sv)}${playKnopf(a.sv, "langsam")}</div>
+      <textarea class="eingabe" id="ein" rows="2" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" lang="sv" placeholder="Schwedisch …"></textarea>
+      <div class="sonderzeichen"><button data-z="å">å</button><button data-z="ä">ä</button><button data-z="ö">ö</button></div>
+      <button class="btn breit" id="pruef" style="margin-top:16px">Prüfen</button>
+      <button class="btn leise breit" id="weiss" style="margin-top:4px">Lösung zeigen</button>`;
+    setTimeout(() => sprich(a.sv), 300);
+    const ein = $("#ein");
+    app.querySelectorAll("[data-z]").forEach(b => b.onclick = () => {
+      const p = ein.selectionStart ?? ein.value.length;
+      ein.value = ein.value.slice(0, p) + b.dataset.z + ein.value.slice(ein.selectionEnd ?? p);
+      ein.focus(); ein.setSelectionRange(p + 1, p + 1);
+    });
+    const pruefen = aufgeben => {
+      const v = ein.value;
+      if (!aufgeben && !v.trim()) { ein.focus(); return; }
+      ein.disabled = true; $("#pruef").disabled = true; $("#weiss").disabled = true;
+      let ok = false, hinweis = "";
+      if (!aufgeben) {
+        if (normal(v) === normal(a.sv)) ok = true;
+        else if (ohneZeichen(v) === ohneZeichen(a.sv)) { ok = true; hinweis = "Achte auf å, ä, ö: <b>" + esc(a.sv) + "</b>"; }
+      }
+      // Wort-für-Wort-Vergleich zeigen
+      const soll = normal(a.sv).split(" "), ist = normal(v).split(" ");
+      const markiert = a.sv.split(" ").map((t, i) => (ist[i] && (ist[i] === soll[i] || ohneZeichen(ist[i]) === ohneZeichen(soll[i]))) ? esc(t) : `<u>${esc(t)}</u>`).join(" ");
+      if (ok) auswerten(a, true, a.sv, (hinweis || `<span class="sv">${esc(a.sv)}</span>`) + `<br><span class="klein">${esc(a.de)}</span>`);
+      else {
+        auswerten(a, false, a.sv);
+        $(".feedback .text").innerHTML = `Richtig: <b class="diktat">${markiert}</b><br><span class="klein">${esc(a.de)}</span>`;
+      }
+    };
+    $("#pruef").onclick = () => pruefen(false);
+    $("#weiss").onclick = () => pruefen(true);
   }
 
   // ------------------------------------------------------------------ Seite: Statistik

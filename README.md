@@ -24,4 +24,4 @@ Der Fortschritt bleibt erhalten (liegt im Browser-Speicher des Geräts).
 - `js/lektionen.js` – Lerninhalte (neue Lektionen werden hier ergänzt)
 - `sw.js`, `manifest.webmanifest`, `icons/` – PWA
 
-Version 1.3.0: Stufe A1 komplett (Lektionen 1–10 + A1-Abschlusstest), Vokabeltrainer mit Wortliste, A2 als Vorschau.
+Version 1.4.0: Stufe A1 komplett, Vokabeltrainer, Bereich „Üben“ (Aussprache, Grammatik, Sätze bauen, Hören & Diktat, Dialoge, Kultur), A2 als Vorschau.
