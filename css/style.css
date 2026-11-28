@@ -316,3 +316,37 @@ p { margin: 0 0 .7em; }
   display: grid; place-items: center; font-size: 2.2rem; font-weight: 800;
   background: var(--blau); color: var(--gelb); box-shadow: 0 0 0 6px var(--gelb-hell), 0 0 0 9px var(--gelb);
 }
+
+/* ---------- Vokabeltrainer ---------- */
+.t-feld { margin-bottom: 16px; }
+.t-label { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--grau); margin-bottom: 7px; }
+.t-label .klein { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.t-feld .segment { display: flex; }
+.t-feld .segment button { flex: 1; }
+.modus-raster { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.modus {
+  text-align: left; border: 2px solid var(--linie); background: var(--karte); border-radius: 12px;
+  padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+}
+.modus b { font-size: .95rem; color: var(--blau-dunkel); }
+.modus span { font-size: .76rem; color: var(--grau); line-height: 1.25; }
+.modus.an { border-color: var(--blau); background: var(--blau-hell); }
+.chip.thema { border: 1.5px solid transparent; cursor: pointer; background: var(--bg); color: var(--grau); }
+.chip.thema.an { background: var(--blau-hell); color: var(--blau-dunkel); border-color: var(--blau); font-weight: 600; }
+
+.punkte { display: inline-flex; gap: 3px; flex: none; }
+.punkte i { width: 7px; height: 7px; border-radius: 50%; background: var(--linie); }
+.punkte i.an { background: var(--blau); }
+.punkte i.an:nth-child(5) { background: var(--gelb); }
+
+.wl-eintrag { border-bottom: 1px solid var(--linie); }
+.wl-eintrag:last-child { border-bottom: 0; }
+.wl-eintrag summary { display: flex; align-items: center; gap: 12px; padding: 10px 0; cursor: pointer; list-style: none; }
+.wl-eintrag summary::-webkit-details-marker { display: none; }
+.wl-eintrag[open] summary { padding-bottom: 6px; }
+.wl-details { padding: 0 0 14px; }
+
+.flipkarte { cursor: pointer; min-height: 180px; display: flex; flex-direction: column; justify-content: center; }
+.flipkarte .trenner { height: 1px; background: var(--linie); margin: 16px 0; }
+.tipp-drehen { margin-top: 14px; }
+[hidden] { display: none !important; }

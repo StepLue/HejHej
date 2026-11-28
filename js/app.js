@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "1.2.0";
+  const APP_VERSION = "1.3.0";
   const SPEICHER = "hejhej-v1";
   const INTERVALLE = [0, 1, 3, 7, 14, 30]; // Tage je Kasten 1–5
   const BESTANDEN = 0.8;
@@ -20,7 +20,7 @@
     karten: {},      // wortId: { box, due, richtig, falsch }
     tage: {},        // "YYYY-MM-DD": Anzahl Aufgaben
     stufen: {},      // A1: { bestanden, best, datum }
-    einst: { tempo: 0.85, auto: true, ziel: 20 }
+    einst: { tempo: 0.85, auto: true, ziel: 20, trainer: { stufe: "A1", themen: [], quelle: "gelernt", richtung: "mix", modus: "karte", anzahl: 20 } }
   });
   let S = laden();
 
@@ -30,7 +30,8 @@
       if (!roh) return standard();
       const d = JSON.parse(roh);
       const s = standard();
-      return Object.assign(s, d, { einst: Object.assign(s.einst, d.einst || {}) });
+      const e = Object.assign(s.einst, d.einst || {}); e.trainer = Object.assign(standard().einst.trainer, (d.einst && d.einst.trainer) || {});
+      return Object.assign(s, d, { einst: e });
     } catch (e) { return standard(); }
   }
   function speichern() {
@@ -140,8 +141,8 @@
     $("#bottomnav").classList.toggle("versteckt", uebung);
     $(".topbar").classList.toggle("versteckt", uebung);
     app.classList.toggle("uebung", uebung);
-    document.querySelectorAll(".bottomnav button").forEach(b => b.classList.toggle("an", b.dataset.nav === seite || (seite === "lektion" && b.dataset.nav === "kurs")));
-    const f = { heute: seiteHeute, kurs: seiteKurs, lektion: seiteLektion, wiederholen: seiteWiederholen, statistik: seiteStatistik, einstellungen: seiteEinstellungen }[seite];
+    document.querySelectorAll(".bottomnav button").forEach(b => b.classList.toggle("an", b.dataset.nav === seite || (seite === "lektion" && b.dataset.nav === "kurs") || (seite === "wortliste" && b.dataset.nav === "wiederholen")));
+    const f = { heute: seiteHeute, kurs: seiteKurs, lektion: seiteLektion, wiederholen: seiteVokabeln, wortliste: seiteWortliste, statistik: seiteStatistik, einstellungen: seiteEinstellungen }[seite];
     if (f) f(param);
     window.scrollTo(0, 0);
   }
@@ -404,6 +405,40 @@
     sitzung = { art: frei ? "frei" : "wdh", schritte: st, i: 0, punkte: 0, max: 0, nachgeholt: new Set() };
     zeige("uebung"); schritt();
   }
+  function starteTrainer() {
+    const t = S.einst.trainer;
+    let w = mischen(trainerWoerter(t));
+    // schwächere und neue Wörter bevorzugen
+    w = w.map(x => ({ x, p: ((S.karten[x.id] || { box: 0 }).box) + Math.random() * 1.5 }))
+         .sort((a, b) => a.p - b.p).map(o => o.x);
+    if (t.anzahl) w = w.slice(0, t.anzahl);
+    if (!w.length) return;
+    sitzung = { art: "trainer", schritte: mischen(w).map(x => trainerAufgabe(x, t)), i: 0, punkte: 0, max: 0, nachgeholt: new Set() };
+    zeige("uebung"); schritt();
+  }
+  function trainerAufgabe(w, t) {
+    const r = t.richtung === "mix" ? (Math.random() < 0.5 ? "sv-de" : "de-sv") : t.richtung;
+    if (t.modus === "karte") return { typ: "flip", wortId: w.id, richtung: r };
+    if (t.modus === "auswahl") return mcAusWort(w, r);
+    if (t.modus === "tippen") return { typ: "tippen", wortId: w.id };
+    // Formen: Artikel, bestimmte Form oder Mehrzahl
+    const arten = ["art", "best"];
+    if (w.pl && w.pl !== w.sv) arten.push("pl");
+    const f = arten[Math.floor(Math.random() * arten.length)];
+    if (f === "art") {
+      const opts = ["en", "ett"];
+      return { typ: "mc", wortId: w.id, phase: "en oder ett?", frage: "___ " + w.sv, frageSv: true, unter: w.de, optionen: opts, optSv: true, richtig: opts.indexOf(w.art), loesung: mitArtikel(w) };
+    }
+    return { typ: "formtippen", wortId: w.id, feld: f };
+  }
+  function trainerBewerten(id, ok) {
+    if (!id || !WORT[id]) return;
+    let k = S.karten[id];
+    if (!k) k = S.karten[id] = { box: 1, due: ok ? heute(1) : heute(), richtig: 0, falsch: 0 };
+    else if (!ok) { k.box = 1; k.due = heute(); }
+    ok ? k.richtig++ : k.falsch++;
+  }
+
   function wdhAufgabe(w) {
     const k = S.karten[w.id] || { box: 1 };
     const r = Math.random();
@@ -422,7 +457,7 @@
   function kopf() {
     const s = sitzung;
     const proz = Math.round(s.i / s.schritte.length * 100);
-    const titel = { lektion: "Lektion " + (s.lekt && s.lekt.nr), abschluss: "Abschlusstest", einstufung: "Einstufungstest", stufe: (s.stufe || "") + "-Abschlusstest", wdh: "Wiederholen", frei: "Freies Üben" }[s.art];
+    const titel = { lektion: "Lektion " + (s.lekt && s.lekt.nr), abschluss: "Abschlusstest", einstufung: "Einstufungstest", stufe: (s.stufe || "") + "-Abschlusstest", wdh: "Wiederholen", frei: "Freies Üben", trainer: "Vokabeltrainer" }[s.art];
     return `<div class="fortschritt"><button class="schliessen" id="x" aria-label="Beenden">×</button>
             <div class="balken"><div style="width:${proz}%"></div></div><span class="klein">${esc(titel)}</span></div>`;
   }
@@ -435,7 +470,7 @@
     const s = sitzung;
     if (s.i >= s.schritte.length) return sitzungEnde();
     const a = s.schritte[s.i];
-    const f = { info: zInfo, lernen: zLernen, mc: zMc, hoeren: zHoeren, tippen: zTippen, satzbau: zSatzbau, sprechen: zSprechen, dialog: zDialog }[a.typ];
+    const f = { info: zInfo, lernen: zLernen, mc: zMc, hoeren: zHoeren, tippen: zTippen, satzbau: zSatzbau, sprechen: zSprechen, dialog: zDialog, flip: zFlip, formtippen: zFormTippen }[a.typ];
     f(a);
     verbindeKopf();
     window.scrollTo(0, 0);
@@ -469,6 +504,11 @@
           if (!s.nachgeholt.has(a.wortId)) karteBewerten(a.wortId, ok);
           if (!ok && !s.nachgeholt.has(a.wortId)) { s.nachgeholt.add(a.wortId); s.schritte.push(wdhAufgabe(WORT[a.wortId])); }
         } else if (a.wortId && S.karten[a.wortId]) { ok ? S.karten[a.wortId].richtig++ : S.karten[a.wortId].falsch++; }
+        speichern();
+      }
+      if (s.art === "trainer") {
+        if (!s.nachgeholt.has(a.wortId)) trainerBewerten(a.wortId, ok);
+        if (!ok && !s.nachgeholt.has(a.wortId)) { s.nachgeholt.add(a.wortId); s.schritte.push(Object.assign({}, a, { nochmal: true })); }
         speichern();
       }
       if (!ok && a.wortId && s.fehlerWoerter) s.fehlerWoerter.add(a.wortId);
@@ -579,6 +619,86 @@
         else if (varianten.some(z => ohneZeichen(v) === ohneZeichen(z))) { ok = true; hinweis = "Achte auf die Sonderzeichen: <b>" + esc(ziel) + "</b>"; }
       }
       auswerten(a, ok, mitArtikel(w), hinweis);
+    };
+    $("#pruef").onclick = () => pruefen(false);
+    $("#weiss").onclick = () => pruefen(true);
+    ein.addEventListener("keydown", e => { if (e.key === "Enter") pruefen(false); });
+  }
+
+  // --- Karteikarte (umdrehen, selbst bewerten)
+  function zFlip(a) {
+    const w = WORT[a.wortId];
+    const vorneSv = a.richtung === "sv-de";
+    app.innerHTML = kopf() + `
+      <div class="phase">Karteikarte · ${vorneSv ? "Was bedeutet das?" : "Wie heißt das auf Schwedisch?"}</div>
+      <div class="karte wortkarte flipkarte" id="kk">
+        <div class="vorne">
+          ${vorneSv ? `${w.art ? `<div class="art">${w.art}</div>` : ""}<div class="wort">${esc(w.sv)}</div><div class="play-reihe" style="margin:12px 0 0">${playKnopf(mitArtikel(w), "klein-play")}</div>`
+                    : `<div class="wort" style="color:var(--text)">${esc(w.de)}</div>`}
+        </div>
+        <div class="hinten" hidden>
+          <div class="trenner"></div>
+          ${vorneSv ? `<div class="bed" style="font-size:1.4rem;font-weight:700">${esc(w.de)}</div>`
+                    : `${w.art ? `<div class="art">${w.art}</div>` : ""}<div class="wort">${esc(w.sv)}</div><div class="play-reihe" style="margin:8px 0 0">${playKnopf(mitArtikel(w), "klein-play")}</div>`}
+          ${w.art ? `<div class="formen"><span>bestimmt: <b>${esc(w.best)}</b></span>${w.pl ? `<span>Mehrzahl: <b>${esc(w.pl)}</b></span>` : ""}</div>` : ""}
+          ${w.bsp ? `<div class="beispiel"><span class="sv">${esc(w.bsp)}</span><div class="klein">${esc(w.bspDe)}</div></div>` : ""}
+        </div>
+        <div class="klein tipp-drehen">Tippe auf die Karte zum Umdrehen</div>
+      </div>
+      <button class="btn breit" id="drehen">Umdrehen</button>
+      <div class="btn-reihe" id="bewerten" hidden>
+        <button class="btn rot" id="nein">✗ Nicht gewusst</button>
+        <button class="btn" id="ja" style="background:var(--gruen)">✓ Gewusst</button>
+      </div>`;
+    if (vorneSv && S.einst.auto) setTimeout(() => sprich(mitArtikel(w)), 250);
+    const drehen = () => {
+      if ($("#drehen").hidden) return;
+      app.querySelector(".hinten").hidden = false; app.querySelector(".tipp-drehen").hidden = true;
+      $("#drehen").hidden = true; $("#bewerten").hidden = false;
+      if (!vorneSv && S.einst.auto) sprich(mitArtikel(w));
+    };
+    $("#drehen").onclick = drehen;
+    $("#kk").onclick = e => { if (!e.target.closest("[data-sprich]")) drehen(); };
+    const bewerte = ok => {
+      const s = sitzung; zaehlen(); s.max++; if (ok) s.punkte++;
+      if (!s.nachgeholt.has(a.wortId)) trainerBewerten(a.wortId, ok);
+      if (!ok && !s.nachgeholt.has(a.wortId)) { s.nachgeholt.add(a.wortId); s.schritte.push(Object.assign({}, a)); }
+      speichern(); weiter();
+    };
+    $("#ja").onclick = () => bewerte(true);
+    $("#nein").onclick = () => bewerte(false);
+  }
+
+  // --- Formen eintippen (bestimmte Form / Mehrzahl)
+  function zFormTippen(a) {
+    const w = WORT[a.wortId];
+    const was = a.feld === "pl" ? "die Mehrzahl" : "die bestimmte Form";
+    const bsp = a.feld === "pl" ? "z. B. en bil → bilar" : "z. B. en bil → bilen";
+    const ziel = w[a.feld];
+    app.innerHTML = kopf() + `
+      <div class="phase">Formen</div>
+      <div class="aufgabe">Wie heißt ${was}?</div>
+      <div class="karte wortkarte" style="padding:18px"><div class="art">${w.art}</div><div class="wort" style="font-size:1.8rem">${esc(w.sv)}</div><div class="klein">${esc(w.de)} · ${bsp}</div></div>
+      <input class="eingabe" id="ein" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="sv" placeholder="${a.feld === "pl" ? "Mehrzahl …" : "bestimmte Form …"}">
+      <div class="sonderzeichen"><button data-z="å">å</button><button data-z="ä">ä</button><button data-z="ö">ö</button></div>
+      <button class="btn breit" id="pruef" style="margin-top:16px">Prüfen</button>
+      <button class="btn leise breit" id="weiss" style="margin-top:4px">Weiß ich nicht</button>`;
+    const ein = $("#ein"); setTimeout(() => ein.focus(), 100);
+    app.querySelectorAll("[data-z]").forEach(b => b.onclick = () => {
+      const p = ein.selectionStart ?? ein.value.length;
+      ein.value = ein.value.slice(0, p) + b.dataset.z + ein.value.slice(ein.selectionEnd ?? p);
+      ein.focus(); ein.setSelectionRange(p + 1, p + 1);
+    });
+    const pruefen = aufgeben => {
+      const v = ein.value;
+      if (!aufgeben && !v.trim()) { ein.focus(); return; }
+      ein.disabled = true; $("#pruef").disabled = true; $("#weiss").disabled = true;
+      let ok = false, hinweis = "";
+      if (!aufgeben) {
+        if (normal(v) === normal(ziel)) ok = true;
+        else if (ohneZeichen(v) === ohneZeichen(ziel)) { ok = true; hinweis = "Achte auf die Sonderzeichen: <b>" + esc(ziel) + "</b>"; }
+      }
+      auswerten(a, ok, mitArtikel(w) + " → " + ziel, hinweis);
     };
     $("#pruef").onclick = () => pruefen(false);
     $("#weiss").onclick = () => pruefen(true);
@@ -773,36 +893,141 @@
     app.innerHTML = `
       <div class="karte ergebnis">
         <div class="gross" style="font-size:2.6rem">${proz >= 80 ? "🌟" : "👍"}</div>
-        <h1>${s.art === "wdh" ? "Wiederholung fertig!" : "Gut geübt!"}</h1>
+        <h1>${s.art === "wdh" ? "Wiederholung fertig!" : s.art === "trainer" ? "Training fertig!" : "Gut geübt!"}</h1>
         <div class="prozent">${proz} %</div>
         <p class="klein">${s.punkte} von ${s.max} Antworten richtig</p>
-        <p>${s.art === "wdh" ? "Gewusste Wörter rücken einen Kasten weiter und kommen seltener. Falsche fangen wieder vorne an." : ""}</p>
+        <p>${s.art === "wdh" ? "Gewusste Wörter rücken einen Kasten weiter und kommen seltener. Falsche fangen wieder vorne an." : s.art === "trainer" ? "Falsche Wörter liegen jetzt wieder in Kasten 1 und kommen bei der nächsten Wiederholung dran." : ""}</p>
       </div>
       <button class="btn breit" id="e-weiter">Fertig</button>`;
-    $("#e-weiter").onclick = () => { sitzung = null; zeige("heute"); };
+    $("#e-weiter").onclick = () => { const art = s.art; sitzung = null; zeige(art === "trainer" ? "wiederholen" : "heute"); };
   }
 
-  // ------------------------------------------------------------------ Seite: Wiederholen
-  function seiteWiederholen() {
+  // ------------------------------------------------------------------ Seite: Vokabeln (Ordförråd)
+  const MODI = {
+    karte: ["Karteikarten", "Umdrehen und selbst bewerten"],
+    auswahl: ["Auswählen", "Aus vier Antworten wählen"],
+    tippen: ["Eintippen", "Ins Schwedische schreiben"],
+    formen: ["Formen", "en/ett, bestimmte Form, Mehrzahl"]
+  };
+
+  function trainerWoerter(t) {
+    let ls = LEKTIONEN.filter(l => !l.bald && (t.stufe === "alle" || l.stufe === t.stufe));
+    if (t.themen.length) ls = ls.filter(l => t.themen.includes(l.id));
+    let w = [];
+    ls.forEach(l => { w = w.concat(l.woerter); });
+    if (t.quelle === "gelernt") w = w.filter(x => S.karten[x.id]);
+    if (t.quelle === "problem") w = w.filter(x => S.karten[x.id] && S.karten[x.id].falsch > 0);
+    if (t.modus === "formen") w = w.filter(x => x.art);
+    return w;
+  }
+
+  function boxPunkte(id) {
+    const k = S.karten[id];
+    return `<span class="punkte" title="${k ? "Kasten " + k.box : "noch nicht gelernt"}">${[1, 2, 3, 4, 5].map(i => `<i class="${k && i <= k.box ? "an" : ""}"></i>`).join("")}</span>`;
+  }
+
+  function seiteVokabeln() {
     const f = faellige().length, g = gelernte().length;
     const morgen = Object.keys(S.karten).filter(id => S.karten[id].due === heute(1)).length;
+    const t = S.einst.trainer;
+    const alleWoerter = LEKTIONEN.filter(l => !l.bald).reduce((n, l) => n + l.woerter.length, 0);
+    const stufenMit = KURS.stufen.filter(st => LEKTIONEN.some(l => l.stufe === st.id && !l.bald));
+    if (t.stufe !== "alle" && !stufenMit.some(st => st.id === t.stufe)) t.stufe = stufenMit[0].id;
+    const lekts = LEKTIONEN.filter(l => !l.bald && (t.stufe === "alle" || l.stufe === t.stufe));
+    t.themen = t.themen.filter(id => lekts.some(l => l.id === id));
+    const verfuegbar = trainerWoerter(t).length;
+    const anzahl = t.anzahl && t.anzahl < verfuegbar ? t.anzahl : verfuegbar;
+    const seg = (name, werte) => `<div class="segment" data-tseg="${name}">${werte.map(([v, txt]) => `<button data-v="${v}" class="${String(t[name]) === String(v) ? "an" : ""}">${txt}</button>`).join("")}</div>`;
+
     app.innerHTML = `
-      <h1>Wiederholen</h1>
-      <p class="klein">Der Karteikasten bringt jedes Wort genau dann zurück, wenn du es sonst vergessen würdest: nach 1, 3, 7, 14 und 30 Tagen.</p>
-      ${g ? `
-        <div class="karte akzent">
-          ${f ? `<h2>${f} ${f === 1 ? "Wort" : "Wörter"} fällig</h2><p class="klein">Bis zu 20 pro Runde.</p><button class="btn breit" id="w-start">Wiederholung starten</button>`
-              : `<h2>Heute alles erledigt ✓</h2><p class="klein" style="margin:0">Morgen ${morgen ? `kommen ${morgen} Wörter` : "ist noch nichts geplant"}.</p>`}
+      <h1>Vokabeln</h1>
+      <p class="klein">Ordförråd – dein Wortschatz: <b>${g}</b> von ${alleWoerter} Wörtern im Karteikasten. Mit jeder neuen Lektion und Stufe wächst er mit.</p>
+
+      <div class="sektion-titel">Wiederholung nach Plan</div>
+      <div class="karte akzent">
+        ${!g ? `<h3>Noch leer</h3><p class="klein" style="margin:0">Schließ eine Lektion ab oder trainiere unten – dann kommen die Wörter in den Karteikasten.</p>`
+          : f ? `<h2>${f} ${f === 1 ? "Wort" : "Wörter"} fällig</h2><p class="klein">Der Karteikasten bringt jedes Wort zurück, kurz bevor du es vergisst: nach 1, 3, 7, 14 und 30 Tagen.</p><button class="btn breit" id="w-start">Wiederholung starten</button>`
+          : `<h3>Heute alles erledigt ✓</h3><p class="klein" style="margin:0">Morgen ${morgen ? `kommen ${morgen} Wörter` : "ist noch nichts geplant"}.</p>`}
+      </div>
+
+      <div class="sektion-titel">Vokabeltrainer</div>
+      <div class="karte">
+        <div class="t-feld"><div class="t-label">Übungsart</div>
+          <div class="modus-raster">${Object.entries(MODI).map(([k, [titel, sub]]) => `<button class="modus ${t.modus === k ? "an" : ""}" data-modus="${k}"><b>${titel}</b><span>${sub}</span></button>`).join("")}</div>
         </div>
-        <div class="karte">
-          <h3>Freies Üben</h3>
-          <p class="klein">12 zufällige Wörter aus allem, was du gelernt hast – ohne den Kasten zu verändern.</p>
-          <button class="btn breit zweit" id="w-frei">Freies Üben</button>
-        </div>`
-        : `<div class="karte leer-zustand"><div class="gross">🗂️</div><h2>Noch leer</h2><p class="klein">Schließ deine erste Lektion ab – dann landen die Wörter hier.</p><button class="btn" data-nav="kurs">Zum Kurs</button></div>`}
+        <div class="t-feld"><div class="t-label">Stufe</div>${seg("stufe", stufenMit.map(st => [st.id, st.id]).concat(stufenMit.length > 1 ? [["alle", "alle"]] : []))}</div>
+        <div class="t-feld"><div class="t-label">Themen <span class="klein">${t.themen.length ? `(${t.themen.length} gewählt)` : "(alle)"}</span></div>
+          <div class="liste-woerter">${lekts.map(l => `<button class="chip thema ${t.themen.includes(l.id) ? "an" : ""}" data-thema="${l.id}">${l.nr}. ${esc(l.titel)}</button>`).join("")}</div>
+        </div>
+        <div class="t-feld"><div class="t-label">Wörter</div>${seg("quelle", [["gelernt", "gelernte"], ["alle", "alle"], ["problem", "Problemwörter"]])}</div>
+        ${t.modus === "karte" || t.modus === "auswahl" ? `<div class="t-feld"><div class="t-label">Richtung</div>${seg("richtung", [["sv-de", "SV → DE"], ["de-sv", "DE → SV"], ["mix", "gemischt"]])}</div>` : ""}
+        <div class="t-feld"><div class="t-label">Anzahl</div>${seg("anzahl", [[10, "10"], [20, "20"], [0, "alle"]])}</div>
+        <button class="btn breit gelb" id="t-start" ${verfuegbar ? "" : "disabled"}>${verfuegbar ? `Training starten · ${anzahl} ${anzahl === 1 ? "Wort" : "Wörter"}` : "Keine passenden Wörter"}</button>
+        ${!verfuegbar && t.quelle === "gelernt" ? `<p class="klein" style="margin:8px 0 0;text-align:center">Tipp: Stell „Wörter“ auf „alle“, um auch noch nicht gelernte Wörter zu üben.</p>` : ""}
+        ${!verfuegbar && t.quelle === "problem" ? `<p class="klein" style="margin:8px 0 0;text-align:center">Keine Problemwörter – sehr gut!</p>` : ""}
+        <p class="klein" style="margin:12px 0 0">Neue Wörter, die du hier übst, kommen automatisch in den Karteikasten. Falsch beantwortete Wörter rutschen zurück in Kasten 1.</p>
+      </div>
+
+      <div class="sektion-titel">Nachschlagen</div>
+      <button class="lektion" data-nav="wortliste">
+        <span class="nr">Aa</span>
+        <span class="wachsen"><span class="titel">Wortliste</span><br><span class="klein">Alle ${alleWoerter} Wörter mit Formen und Aussprache</span></span>
+        <span class="klein">→</span>
+      </button>
     `;
-    const s = $("#w-start"); if (s) s.onclick = () => starteWiederholung(false);
-    const fr = $("#w-frei"); if (fr) fr.onclick = () => starteWiederholung(true);
+    const st = $("#w-start"); if (st) st.onclick = () => starteWiederholung(false);
+    app.querySelectorAll("[data-tseg]").forEach(sg => sg.querySelectorAll("button").forEach(b => b.onclick = () => {
+      const k = sg.dataset.tseg; t[k] = k === "anzahl" ? parseInt(b.dataset.v, 10) : b.dataset.v;
+      speichern(); seiteVokabeln();
+    }));
+    app.querySelectorAll("[data-modus]").forEach(b => b.onclick = () => { t.modus = b.dataset.modus; speichern(); seiteVokabeln(); });
+    app.querySelectorAll("[data-thema]").forEach(b => b.onclick = () => {
+      const id = b.dataset.thema;
+      t.themen = t.themen.includes(id) ? t.themen.filter(x => x !== id) : t.themen.concat(id);
+      speichern(); seiteVokabeln();
+    });
+    $("#t-start").onclick = starteTrainer;
+  }
+
+  // ------------------------------------------------------------------ Seite: Wortliste
+  let wlSuche = "", wlThema = "";
+  function seiteWortliste() {
+    const lekts = LEKTIONEN.filter(l => !l.bald);
+    app.innerHTML = `
+      <button class="btn leise" data-nav="wiederholen">← Vokabeln</button>
+      <h1>Wortliste</h1>
+      <input class="eingabe" id="wl-suche" placeholder="Suchen – Schwedisch oder Deutsch" value="${esc(wlSuche)}" autocomplete="off" spellcheck="false">
+      <div class="liste-woerter" style="margin:10px 0 6px">
+        <button class="chip thema ${wlThema ? "" : "an"}" data-wl="">alle</button>
+        ${lekts.map(l => `<button class="chip thema ${wlThema === l.id ? "an" : ""}" data-wl="${l.id}">${l.nr}. ${esc(l.titel)}</button>`).join("")}
+      </div>
+      <div id="wl-liste"></div>`;
+    const liste = () => {
+      const q = normal(wlSuche), qo = ohneZeichen(wlSuche);
+      let h = "";
+      lekts.filter(l => !wlThema || l.id === wlThema).forEach(l => {
+        const ws = l.woerter.filter(w => !q || normal(w.sv).includes(q) || ohneZeichen(w.sv).includes(qo) || normal(w.de).includes(q));
+        if (!ws.length) return;
+        h += `<div class="sektion-titel">${l.nr}. ${esc(l.titel)}</div><div class="karte" style="padding:4px 14px">`;
+        ws.forEach(w => {
+          h += `<details class="wl-eintrag"><summary>
+                  <span class="wachsen"><span class="sv">${esc(mitArtikel(w))}</span><br><span class="klein">${esc(w.de)}</span></span>
+                  ${boxPunkte(w.id)}
+                </summary>
+                <div class="wl-details">
+                  ${w.art ? `<div class="formen" style="justify-content:flex-start;margin:0 0 8px"><span>bestimmt: <b>${esc(w.best)}</b></span>${w.pl ? `<span>Mehrzahl: <b>${esc(w.pl)}</b></span>` : ""}</div>` : ""}
+                  ${w.bsp ? `<div><span class="sv">${esc(w.bsp)}</span> <span class="klein">– ${esc(w.bspDe)}</span></div>` : ""}
+                  ${w.tipp ? `<div class="tipp" style="margin-top:8px">💡 ${esc(w.tipp)}</div>` : ""}
+                  <div class="btn-reihe" style="margin-top:10px"><button class="btn zweit" data-sprich="${esc(mitArtikel(w))}">▶ Anhören</button><button class="btn zweit langsam" data-sprich="${esc(mitArtikel(w))}">▶ langsam</button></div>
+                </div></details>`;
+        });
+        h += `</div>`;
+      });
+      $("#wl-liste").innerHTML = h || `<div class="karte leer-zustand"><p class="klein" style="margin:0">Nichts gefunden.</p></div>`;
+    };
+    liste();
+    $("#wl-suche").oninput = e => { wlSuche = e.target.value; liste(); };
+    app.querySelectorAll("[data-wl]").forEach(b => b.onclick = () => { wlThema = b.dataset.wl; seiteWortliste(); });
   }
 
   // ------------------------------------------------------------------ Seite: Statistik
