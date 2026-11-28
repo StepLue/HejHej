@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "1.4.1";
+  const APP_VERSION = "1.4.2";
   const SPEICHER = "hejhej-v1";
   const INTERVALLE = [0, 1, 3, 7, 14, 30]; // Tage je Kasten 1–5
   const BESTANDEN = 0.8;
@@ -736,6 +736,55 @@
     };
   }
 
+  // --- Spracherkennung (robust, mit klaren Fehlermeldungen)
+  const SR_FEHLER = {
+    "not-allowed": "Das Mikrofon ist blockiert. Chrome: ⋮ → Einstellungen → Website-Einstellungen → Mikrofon → diese Seite erlauben. Als installierte App: lange auf das App-Symbol → App-Info → Berechtigungen → Mikrofon.",
+    "service-not-allowed": "Die Spracherkennung ist auf diesem Gerät gesperrt. Prüfe, ob die Google-App installiert und aktiviert ist.",
+    "audio-capture": "Kein Mikrofon gefunden – oder eine andere App benutzt es gerade (z. B. ein Anruf oder eine Sprachnachricht).",
+    "network": "Die Spracherkennung braucht eine Internetverbindung.",
+    "language-not-supported": "Schwedisch ist für die Spracherkennung nicht verfügbar. Google-App → Profilbild → Einstellungen → Sprache & Region → Spracheingabe → Sprachen → „Svenska (Sverige)“ hinzufügen.",
+    "bad-grammar": "Die Spracherkennung hatte ein Problem – bitte nochmal versuchen.",
+    "no-speech": "Ich habe nichts gehört. Tippe aufs Mikrofon, warte auf den roten Kreis und sprich dann deutlich."
+  };
+
+  // hoereZu startet eine Erkennung. cb: { status(text), zwischen(text), fertig(alternativen), fehler(code, text), ende() }
+  function hoereZu(cb, lang = "sv-SE") {
+    let r;
+    try { r = new SR(); } catch (e) { cb.fehler("fehlt", "Spracherkennung ist in diesem Browser nicht verfügbar. Nutze Chrome auf Android."); cb.ende(); return null; }
+    r.lang = lang; r.maxAlternatives = 5; r.interimResults = true; r.continuous = false;
+    let letzte = [], erledigt = false, fehler = false;
+    const fertig = alts => { if (erledigt || !alts.length) return; erledigt = true; cb.fertig(alts); };
+    r.onstart = () => cb.status("Ich höre zu … sprich jetzt!");
+    r.onaudiostart = () => cb.status("Mikrofon ist an … sprich jetzt!");
+    r.onspeechstart = () => cb.status("Ich höre dich …");
+    r.onresult = ev => {
+      const res = ev.results[ev.results.length - 1];
+      letzte = Array.from(res).map(x => x.transcript.trim()).filter(Boolean);
+      if (letzte.length) cb.zwischen(letzte[0]);
+      if (res.isFinal) fertig(letzte);
+    };
+    r.onnomatch = () => { fehler = true; cb.fehler("nomatch", "Ich konnte das nicht als Schwedisch erkennen – nochmal versuchen."); };
+    r.onerror = ev => {
+      if (ev.error === "aborted") return;
+      fehler = true;
+      cb.fehler(ev.error, SR_FEHLER[ev.error] || ("Fehler bei der Spracherkennung (" + ev.error + ")."));
+    };
+    r.onend = () => {
+      clearTimeout(t);
+      if (!erledigt && letzte.length) fertig(letzte);        // manche Android-Versionen liefern kein „final“
+      else if (!erledigt && !fehler) cb.fehler("leer", SR_FEHLER["no-speech"]);
+      cb.ende();
+    };
+    const t = setTimeout(() => { try { r.stop(); } catch (e) { } }, 9000);
+    // Kurz warten, damit die Sprachausgabe das Audio freigibt (wichtig auf Android)
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    setTimeout(() => {
+      try { r.start(); }
+      catch (e) { cb.fehler("start", "Die Aufnahme konnte nicht starten – bitte nochmal tippen."); cb.ende(); }
+    }, 350);
+    return r;
+  }
+
   // --- Sprechen
   function zSprechen(a) {
     const w = WORT[a.wortId];
@@ -751,29 +800,29 @@
       <div class="erkannt klein" id="erk">Tippe aufs Mikrofon und sprich.</div>
       <button class="btn leise breit" id="skip" style="margin-top:14px">Jetzt nicht sprechen</button>`;
     if (S.einst.auto) setTimeout(() => sprich(w.sv), 300);
-    let versuche = 0;
-    $("#skip").onclick = () => { if (versuche && sitzung.art !== "lektion") sitzung.max++; weiter(); };
-    $("#mik").onclick = () => {
-      if ("speechSynthesis" in window) speechSynthesis.cancel();
-      let r;
-      try { r = new SR(); } catch (e) { $("#erk").textContent = "Spracherkennung nicht verfügbar."; return; }
-      r.lang = "sv-SE"; r.maxAlternatives = 5; r.interimResults = false;
-      const mik = $("#mik"); mik.classList.add("aktiv"); $("#erk").textContent = "Ich höre zu …";
-      let fertig = false;
-      r.onresult = ev => {
-        fertig = true;
-        const alt = Array.from(ev.results[0]).map(x => x.transcript);
-        const best = Math.max(...alt.map(t => aehnlich(t, w.sv)));
-        versuche++;
-        if (best >= 0.75) { zaehlen(); if (sitzung.art !== "lektion") { sitzung.max++; sitzung.punkte++; } feedback(true, LOB[Math.floor(Math.random() * LOB.length)], "Verstanden: <i>" + esc(alt[0]) + "</i>"); }
-        else {
-          $("#erk").innerHTML = "Verstanden: <i>" + esc(alt[0]) + "</i> – versuch es nochmal." + (versuche >= 2 ? "" : "");
-          if (versuche >= 2) $("#skip").textContent = "Weiter";
-        }
-      };
-      r.onerror = ev => { fertig = true; $("#erk").textContent = ev.error === "not-allowed" ? "Bitte Mikrofon-Zugriff erlauben." : "Nichts verstanden – nochmal versuchen."; };
-      r.onend = () => { mik.classList.remove("aktiv"); if (!fertig) $("#erk").textContent = "Nichts gehört – nochmal versuchen."; };
-      r.start();
+    let versuche = 0, aktiv = null;
+    const erk = $("#erk"), mik = $("#mik");
+    $("#skip").onclick = () => { if (aktiv) try { aktiv.abort(); } catch (e) { } if (versuche && sitzung.art !== "lektion") sitzung.max++; weiter(); };
+    mik.onclick = () => {
+      if (aktiv) { try { aktiv.stop(); } catch (e) { } return; }   // nochmal tippen = Aufnahme beenden
+      mik.classList.add("aktiv"); erk.textContent = "Einen Moment …";
+      aktiv = hoereZu({
+        status: t => { erk.textContent = t; },
+        zwischen: t => { erk.innerHTML = "… <i>" + esc(t) + "</i>"; },
+        fertig: alts => {
+          versuche++;
+          const best = Math.max(...alts.map(t => aehnlich(t, w.sv)));
+          if (best >= 0.75) {
+            zaehlen(); if (sitzung.art !== "lektion") { sitzung.max++; sitzung.punkte++; }
+            feedback(true, LOB[Math.floor(Math.random() * LOB.length)], "Verstanden: <i>" + esc(alts[0]) + "</i>");
+          } else {
+            erk.innerHTML = "Verstanden: <i>" + esc(alts[0]) + "</i> – hör nochmal hin und versuch es erneut.";
+            if (versuche >= 2) $("#skip").textContent = "Weiter";
+          }
+        },
+        fehler: (code, text) => { erk.textContent = text; },
+        ende: () => { aktiv = null; mik.classList.remove("aktiv"); }
+      });
     };
   }
 
@@ -1437,7 +1486,8 @@
         <div class="einst-zeile"><div><b>Automatisch vorlesen</b><div class="klein">Neue Wörter und Lösungen</div></div><label class="schalter"><input type="checkbox" id="auto" ${e.auto ? "checked" : ""}><span></span></label></div>
         <div class="einst-zeile"><div><b>Tagesziel</b><div class="klein">Aufgaben pro Tag</div></div>${seg("ziel", [[10, "10"], [20, "20"], [40, "40"]], e.ziel)}</div>
         <div class="einst-zeile"><div><b>Stimme testen</b><div class="klein">${svStimme ? esc(svStimme.name) : (stimmenGeladen ? "keine schwedische Stimme gefunden" : "wird gesucht …")}</div></div><button class="btn zweit" data-sprich="Hej hej! Välkommen till svenska.">▶ Test</button></div>
-        <div class="einst-zeile"><div><b>Spracherkennung</b><div class="klein">fürs Sprechen-Üben</div></div><span class="klein">${SR ? "verfügbar ✓" : "nicht verfügbar"}</span></div>
+        <div class="einst-zeile"><div><b>Spracherkennung</b><div class="klein">${SR ? "verfügbar ✓" : "in diesem Browser nicht verfügbar"}</div></div>${SR ? `<button class="btn zweit" id="mik-test">🎤 Testen</button>` : ""}</div>
+        <div id="mik-ergebnis" class="mik-test" hidden></div>
       </div>
 
       <div class="karte">
@@ -1457,6 +1507,20 @@
       if (sg.dataset.seg === "tempo") sprich("Hej hej!");
     }));
     $("#auto").onchange = ev => { S.einst.auto = ev.target.checked; speichern(); };
+    const mt = $("#mik-test");
+    if (mt) mt.onclick = () => {
+      const box = $("#mik-ergebnis"); box.hidden = false;
+      const log = t => { box.innerHTML += `<div>${t}</div>`; };
+      box.innerHTML = `<b>Sag etwas auf Schwedisch, z. B. „Hej, jag heter …“</b>`;
+      mt.disabled = true;
+      hoereZu({
+        status: t => log("• " + esc(t)),
+        zwischen: () => {},
+        fertig: alts => log(`✅ Erkannt: <i>${esc(alts[0])}</i>` + (alts.length > 1 ? ` <span class="klein">(+${alts.length - 1} Alternativen)</span>` : "")),
+        fehler: (code, text) => log(`⚠️ ${esc(text)} <span class="klein">[${esc(code)}]</span>`),
+        ende: () => { log("• Aufnahme beendet."); mt.disabled = false; }
+      });
+    };
     $("#exp").onclick = () => {
       const blob = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" });
       const a = document.createElement("a");

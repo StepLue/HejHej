@@ -370,3 +370,4 @@ p { margin: 0 0 .7em; }
 textarea.eingabe { resize: none; font-family: inherit; }
 .diktat u { text-decoration: none; background: var(--gelb); border-radius: 3px; padding: 0 2px; }
 .lektion .wachsen { flex: 1; min-width: 0; }
+.mik-test { background: var(--bg); border-radius: 12px; padding: 12px 14px; margin: 4px 0 10px; font-size: .9rem; display: grid; gap: 4px; }
