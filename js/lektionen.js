@@ -433,9 +433,192 @@ window.KURS = {
         text: "Freitagabend ist „fredagsmys“: gemütlich mit der Familie vor dem Fernseher, oft mit Tacos und Chips. Und samstags gibt es für Kinder „lördagsgodis“ – Süßigkeiten aus der Selbstbedienungs-Theke."
       }
     },
-    { id: "L8", nr: 8, stufe: "A1", titel: "Unterwegs & Weg fragen", sv: "Var ligger …?", bald: true },
-    { id: "L9", nr: 9, stufe: "A1", titel: "Wetter, Jahreszeiten, Kleidung", sv: "Vädret", bald: true },
-    { id: "L10", nr: 10, stufe: "A1", titel: "Freizeit & Hobbys", sv: "På fritiden", bald: true },
+    // ------------------------------------------------------------------ L8
+    {
+      id: "L8", nr: 8, stufe: "A1",
+      titel: "Unterwegs & Weg fragen",
+      sv: "Var ligger …?",
+      ziel: "Ich kann nach dem Weg fragen und eine einfache Wegbeschreibung verstehen.",
+      woerter: [
+        { id: "l8-ursakta", sv: "ursäkta", de: "Entschuldigung", tipp: "Gesprochen etwa „ur-schäkta“." },
+        { id: "l8-varligger", sv: "Var ligger …?", de: "Wo liegt …? / Wo ist …?", bsp: "Var ligger stationen?", bspDe: "Wo ist der Bahnhof?" },
+        { id: "l8-station", sv: "station", art: "en", best: "stationen", pl: "stationer", de: "Bahnhof, Station", tipp: "-tion klingt wie „schun“: sta-SCHUN." },
+        { id: "l8-buss", sv: "buss", art: "en", best: "bussen", pl: "bussar", de: "Bus" },
+        { id: "l8-tag", sv: "tåg", art: "ett", best: "tåget", pl: "tåg", de: "Zug", tipp: "Klingt wie „tohg“." },
+        { id: "l8-biljett", sv: "biljett", art: "en", best: "biljetten", pl: "biljetter", de: "Fahrkarte, Ticket" },
+        { id: "l8-gata", sv: "gata", art: "en", best: "gatan", pl: "gator", de: "Straße" },
+        { id: "l8-hoger", sv: "till höger", de: "nach rechts" },
+        { id: "l8-vanster", sv: "till vänster", de: "nach links" },
+        { id: "l8-rakt", sv: "rakt fram", de: "geradeaus" },
+        { id: "l8-ga", sv: "gå", de: "geh! / gehen", tipp: "Klingt wie „goh“." },
+        { id: "l8-svang", sv: "sväng", de: "bieg ab!", bsp: "Sväng till höger!", bspDe: "Bieg rechts ab!" },
+        { id: "l8-nara", sv: "nära", de: "nah" },
+        { id: "l8-langt", sv: "långt", de: "weit" }
+      ],
+      grammatik: {
+        titel: "Fragewörter und Befehle",
+        text: "Die wichtigsten Fragewörter:\nvar – wo\nvart – wohin\nvad – was\nnär – wann\nhur – wie\nvem – wer\nvarför – warum\n\nAchtung Falle: „Wie heißt du?“ heißt Vad heter du? – wörtlich „Was heißt du?“\n\nDer Befehl (Imperativ) ist kurz:\nGå! Sväng! Ta bussen!\nVerben auf -a behalten das a: Titta! (Schau!)",
+        uebungen: [
+          { frage: "___ ligger stationen?", optionen: ["Var", "Vad", "När"], richtig: 0, de: "Wo liegt der Bahnhof?" },
+          { frage: "___ går tåget?", optionen: ["När", "Var", "Vem"], richtig: 0, de: "Wann fährt der Zug?" },
+          { frage: "___ heter du?", optionen: ["Vad", "Hur", "Var"], richtig: 0, de: "Wie heißt du?" },
+          { frage: "___ är det?", optionen: ["Vem", "Var", "Hur"], richtig: 0, de: "Wer ist das?" },
+          { frage: "Bieg links ab!", optionen: ["Sväng till vänster!", "Sväng till höger!", "Gå rakt fram!"], richtig: 0 }
+        ]
+      },
+      aussprache: "Die Endung -tion spricht man „schun“ (station, information). Und „ursäkta“ hat in der Mitte den sj-ähnlichen Laut: „ur-schäkta“.",
+      satzbau: [
+        { sv: "Var ligger stationen", de: "Wo liegt der Bahnhof", extra: ["vad"] },
+        { sv: "Gå rakt fram", de: "Geh geradeaus", extra: ["höger"] },
+        { sv: "Sväng till vänster", de: "Bieg links ab", extra: ["gå"] }
+      ],
+      dialog: {
+        titel: "In Stockholm",
+        zeilen: [
+          { wer: "Tourist", sv: "Ursäkta, var ligger Centralstationen?", de: "Entschuldigung, wo ist der Hauptbahnhof?" },
+          { wer: "Frau", sv: "Gå rakt fram och sedan till vänster.", de: "Geh geradeaus und dann nach links." },
+          { wer: "Tourist", sv: "Är det långt?", de: "Ist es weit?" },
+          { wer: "Frau", sv: "Nej, det är nära. Fem minuter.", de: "Nein, es ist nah. Fünf Minuten." },
+          { wer: "Tourist", sv: "Och var köper man biljetter?", de: "Und wo kauft man Fahrkarten?" },
+          { wer: "Frau", sv: "I appen eller i automaten.", de: "In der App oder am Automaten." },
+          { wer: "Tourist", sv: "Tack så mycket!", de: "Vielen Dank!" }
+        ],
+        fragen: [
+          { frage: "Wohin möchte der Tourist?", optionen: ["zum Hauptbahnhof", "zur Bushaltestelle", "ins Café"], richtig: 0 },
+          { frage: "Wie kommt er dorthin?", optionen: ["geradeaus, dann links", "links, dann geradeaus", "rechts, dann links"], richtig: 0 },
+          { frage: "Wie lange dauert es?", optionen: ["fünf Minuten", "eine Stunde", "zehn Minuten"], richtig: 0 },
+          { frage: "Wo gibt es Fahrkarten?", optionen: ["in der App oder am Automaten", "nur im Bus", "am Schalter"], richtig: 0 }
+        ]
+      },
+      kultur: {
+        titel: "Die längste Kunstgalerie der Welt",
+        text: "Die Stockholmer U-Bahn („tunnelbana“, kurz T-bana) gilt als längste Kunstausstellung der Welt: Über 90 Stationen sind von Künstlern gestaltet – besonders schön ist die blaue Linie, z. B. die Station Kungsträdgården."
+      }
+    },
+
+    // ------------------------------------------------------------------ L9
+    {
+      id: "L9", nr: 9, stufe: "A1",
+      titel: "Wetter, Jahreszeiten, Kleidung",
+      sv: "Vädret",
+      ziel: "Ich kann über das Wetter sprechen und sagen, was ich anziehe.",
+      woerter: [
+        { id: "l9-vader", sv: "väder", art: "ett", best: "vädret", pl: "väder", de: "Wetter" },
+        { id: "l9-vadvader", sv: "Vad är det för väder?", de: "Wie ist das Wetter?" },
+        { id: "l9-sol", sv: "sol", art: "en", best: "solen", pl: "solar", de: "Sonne" },
+        { id: "l9-regnar", sv: "Det regnar.", de: "Es regnet." },
+        { id: "l9-sno", sv: "snö", art: "en", best: "snön", de: "Schnee" },
+        { id: "l9-kall", sv: "kall", de: "kalt" },
+        { id: "l9-varm", sv: "varm", de: "warm" },
+        { id: "l9-fin", sv: "fin", de: "schön, fein" },
+        { id: "l9-sommar", sv: "sommar", art: "en", best: "sommaren", pl: "somrar", de: "Sommer" },
+        { id: "l9-vinter", sv: "vinter", art: "en", best: "vintern", pl: "vintrar", de: "Winter" },
+        { id: "l9-jacka", sv: "jacka", art: "en", best: "jackan", pl: "jackor", de: "Jacke" },
+        { id: "l9-mossa", sv: "mössa", art: "en", best: "mössan", pl: "mössor", de: "Mütze" },
+        { id: "l9-sko", sv: "sko", art: "en", best: "skon", pl: "skor", de: "Schuh" },
+        { id: "l9-klader", sv: "kläder", de: "Kleidung (Mehrzahl)", tipp: "Gibt es nur in der Mehrzahl – wie „Klamotten“." }
+      ],
+      grammatik: {
+        titel: "Adjektive passen sich an",
+        text: "Das Adjektiv richtet sich nach dem Nomen:\n\nen-Wort: en varm jacka, en stor stol\nett-Wort: + t → ett varmt rum, ett stort hus\nMehrzahl: + a → varma jackor, stora hus\n\nWichtig: Bei „Es ist …“ steht auch die t-Form:\nDet är kallt. – Es ist kalt.\nDet är fint väder. – Es ist schönes Wetter.",
+        uebungen: [
+          { frage: "ett ___ hus (groß)", optionen: ["stort", "stor", "stora"], richtig: 0 },
+          { frage: "en ___ jacka (warm)", optionen: ["varm", "varmt", "varma"], richtig: 0 },
+          { frage: "två ___ rum (groß)", optionen: ["stora", "stort", "stor"], richtig: 0 },
+          { frage: "Det är ___ idag. (kalt)", optionen: ["kallt", "kall", "kalla"], richtig: 0, de: "Es ist kalt heute." },
+          { frage: "Det är ___ väder. (schön)", optionen: ["fint", "fin", "fina"], richtig: 0, de: "Es ist schönes Wetter." }
+        ]
+      },
+      aussprache: "sk wird vor e, i, y, ä und ö zum sj-Laut: skön, skida (Ski). Vor a, o, u, å bleibt es hart: sko, skola.",
+      satzbau: [
+        { sv: "Det regnar idag", de: "Es regnet heute", extra: ["är"] },
+        { sv: "Jag tar en varm jacka", de: "Ich nehme eine warme Jacke", extra: ["varmt"] },
+        { sv: "Det är kallt på vintern", de: "Im Winter ist es kalt", extra: ["kall"] }
+      ],
+      dialog: {
+        titel: "Ausflug am Wochenende",
+        zeilen: [
+          { wer: "Anna", sv: "Vad är det för väder imorgon?", de: "Wie wird das Wetter morgen?" },
+          { wer: "Erik", sv: "Det blir sol, men det är kallt. Minus fem grader.", de: "Es gibt Sonne, aber es ist kalt. Minus fünf Grad." },
+          { wer: "Anna", sv: "Brr! Då tar jag en varm jacka och en mössa.", de: "Brr! Dann nehme ich eine warme Jacke und eine Mütze." },
+          { wer: "Erik", sv: "Och bra skor! Det finns mycket snö i skogen.", de: "Und gute Schuhe! Im Wald liegt viel Schnee." },
+          { wer: "Anna", sv: "Vad fint! Jag älskar vintern.", de: "Wie schön! Ich liebe den Winter." }
+        ],
+        fragen: [
+          { frage: "Wie wird das Wetter morgen?", optionen: ["sonnig, aber kalt", "regnerisch und warm", "bewölkt und mild"], richtig: 0 },
+          { frage: "Wie kalt wird es?", optionen: ["minus fünf Grad", "plus fünf Grad", "minus zehn Grad"], richtig: 0 },
+          { frage: "Was nimmt Anna mit?", optionen: ["eine warme Jacke und eine Mütze", "einen Regenschirm", "Sonnencreme"], richtig: 0 },
+          { frage: "Wo liegt viel Schnee?", optionen: ["im Wald", "in der Stadt", "auf dem Dach"], richtig: 0 }
+        ]
+      },
+      kultur: {
+        titel: "Kein schlechtes Wetter",
+        text: "Ein Lieblingsspruch der Schweden: „Det finns inget dåligt väder, bara dåliga kläder.“ – Es gibt kein schlechtes Wetter, nur schlechte Kleidung. Kinder spielen deshalb bei jedem Wetter draußen."
+      }
+    },
+
+    // ------------------------------------------------------------------ L10
+    {
+      id: "L10", nr: 10, stufe: "A1",
+      titel: "Freizeit & Hobbys",
+      sv: "På fritiden",
+      ziel: "Ich kann sagen, was ich gern mache, was ich kann und was ich will.",
+      woerter: [
+        { id: "l10-fritid", sv: "fritid", art: "en", best: "fritiden", de: "Freizeit" },
+        { id: "l10-gillar", sv: "jag gillar", de: "ich mag", bsp: "Jag gillar att läsa.", bspDe: "Ich lese gern." },
+        { id: "l10-tyckerom", sv: "jag tycker om", de: "ich mag (gern)", tipp: "Bedeutet dasselbe wie „gillar“, etwas gehobener." },
+        { id: "l10-lasa", sv: "läsa", de: "lesen" },
+        { id: "l10-simma", sv: "simma", de: "schwimmen" },
+        { id: "l10-spela", sv: "spela", de: "spielen", bsp: "Jag spelar piano.", bspDe: "Ich spiele Klavier." },
+        { id: "l10-cykla", sv: "cykla", de: "Rad fahren" },
+        { id: "l10-vandra", sv: "vandra", de: "wandern" },
+        { id: "l10-musik", sv: "musik", art: "en", best: "musiken", de: "Musik", tipp: "Betonung hinten: mu-SIK." },
+        { id: "l10-bok", sv: "bok", art: "en", best: "boken", pl: "böcker", de: "Buch" },
+        { id: "l10-film", sv: "film", art: "en", best: "filmen", pl: "filmer", de: "Film" },
+        { id: "l10-kan", sv: "jag kan", de: "ich kann" },
+        { id: "l10-vill", sv: "jag vill", de: "ich will" },
+        { id: "l10-inte", sv: "inte", de: "nicht" }
+      ],
+      grammatik: {
+        titel: "kan, vill, ska – und „nicht“",
+        text: "Nach kan (kann), vill (will) und ska (werde/soll) folgt einfach die Grundform:\nJag kan simma. – Ich kann schwimmen.\nVi ska cykla. – Wir werden Rad fahren.\n\n„etwas gern tun“: gillar att + Grundform\nJag gillar att läsa.\n\ninte steht direkt hinter dem Verb:\nJag simmar inte. – Ich schwimme nicht.\nJag kan inte simma. – Ich kann nicht schwimmen.",
+        uebungen: [
+          { frage: "Ich kann schwimmen.", optionen: ["Jag kan simma.", "Jag kan simmar.", "Jag kan att simma."], richtig: 0 },
+          { frage: "Ich lese gern.", optionen: ["Jag gillar att läsa.", "Jag gillar läsa att.", "Jag läser gillar."], richtig: 0 },
+          { frage: "Ich spiele nicht Fußball.", optionen: ["Jag spelar inte fotboll.", "Jag inte spelar fotboll.", "Inte jag spelar fotboll."], richtig: 0 },
+          { frage: "Vi ___ cykla imorgon. (wollen)", optionen: ["vill", "vilja", "viller"], richtig: 0, de: "Wir wollen morgen Rad fahren." },
+          { frage: "Hon kan ___ piano.", optionen: ["spela", "spelar", "spelat"], richtig: 0, de: "Sie kann Klavier spielen." }
+        ]
+      },
+      aussprache: "Bei „tycker om“ ist das „om“ unbetont und schnell: „tücker-omm“. Das y ist wieder das spitze ü.",
+      satzbau: [
+        { sv: "Jag gillar att läsa", de: "Ich lese gern", extra: ["läser"] },
+        { sv: "Jag kan inte simma", de: "Ich kann nicht schwimmen", extra: ["simmar"] },
+        { sv: "Vill du spela musik", de: "Willst du Musik spielen", extra: ["spelar"] }
+      ],
+      dialog: {
+        titel: "Was machst du gern?",
+        zeilen: [
+          { wer: "Lisa", sv: "Vad gör du på fritiden?", de: "Was machst du in deiner Freizeit?" },
+          { wer: "Erik", sv: "Jag gillar att vandra och cykla. Och du?", de: "Ich wandere und fahre gern Rad. Und du?" },
+          { wer: "Lisa", sv: "Jag läser mycket och jag spelar piano.", de: "Ich lese viel und spiele Klavier." },
+          { wer: "Erik", sv: "Spännande! Jag kan inte spela något instrument.", de: "Spannend! Ich kann kein Instrument spielen." },
+          { wer: "Lisa", sv: "Det är aldrig för sent!", de: "Es ist nie zu spät!" },
+          { wer: "Erik", sv: "Kanske. Vill du cykla med mig på lördag?", de: "Vielleicht. Willst du am Samstag mit mir Rad fahren?" },
+          { wer: "Lisa", sv: "Ja, gärna!", de: "Ja, gern!" }
+        ],
+        fragen: [
+          { frage: "Was macht Erik gern?", optionen: ["wandern und Rad fahren", "lesen und Klavier spielen", "schwimmen"], richtig: 0 },
+          { frage: "Welches Instrument spielt Lisa?", optionen: ["Klavier", "Gitarre", "Posaune"], richtig: 0 },
+          { frage: "Kann Erik ein Instrument spielen?", optionen: ["nein", "ja, Klavier", "ja, Gitarre"], richtig: 0 },
+          { frage: "Was machen sie am Samstag?", optionen: ["Rad fahren", "wandern", "ins Kino gehen"], richtig: 0 }
+        ]
+      },
+      kultur: {
+        titel: "Friluftsliv",
+        text: "„Friluftsliv“ – das Leben an der frischen Luft – ist in Schweden fast eine Lebenseinstellung: Wandern, Kanufahren, Pilze und Blaubeeren sammeln. Berühmt ist der Wanderweg „Kungsleden“ in Lappland."
+      }
+    },
     { id: "L11", nr: 11, stufe: "A2", titel: "Reisen & Unterkunft", sv: "På resa", bald: true },
     { id: "L12", nr: 12, stufe: "A2", titel: "Erzählen, was war", sv: "I går", bald: true },
     { id: "L13", nr: 13, stufe: "A2", titel: "Gesundheit, Arzt, Apotheke", sv: "Jag har ont i …", bald: true },

@@ -310,3 +310,9 @@ p { margin: 0 0 .7em; }
 }
 .ergebnis .gross { font-size: 2.6rem; }
 .kasten-reihe.tage .kasten:nth-child(5) .saeule { background: var(--blau); }
+.urkunde { border: 2px solid var(--gelb); background: linear-gradient(180deg, var(--gelb-hell), #fff 45%); }
+.urkunde-stufe {
+  width: 96px; height: 96px; margin: 14px auto; border-radius: 50%;
+  display: grid; place-items: center; font-size: 2.2rem; font-weight: 800;
+  background: var(--blau); color: var(--gelb); box-shadow: 0 0 0 6px var(--gelb-hell), 0 0 0 9px var(--gelb);
+}

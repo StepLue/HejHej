@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "1.1.0";
+  const APP_VERSION = "1.2.0";
   const SPEICHER = "hejhej-v1";
   const INTERVALLE = [0, 1, 3, 7, 14, 30]; // Tage je Kasten 1–5
   const BESTANDEN = 0.8;
@@ -19,6 +19,7 @@
     lektionen: {},   // L1: { fertig, sterne, best, datum, getestet }
     karten: {},      // wortId: { box, due, richtig, falsch }
     tage: {},        // "YYYY-MM-DD": Anzahl Aufgaben
+    stufen: {},      // A1: { bestanden, best, datum }
     einst: { tempo: 0.85, auto: true, ziel: 20 }
   });
   let S = laden();
@@ -85,6 +86,9 @@
   }
   function naechsteLektion() { return LEKTIONEN.find(l => !l.bald && lektionFrei(l) && !(S.lektionen[l.id] && S.lektionen[l.id].fertig)); }
   function faellige() { const t = heute(); return Object.keys(S.karten).filter(id => WORT[id] && S.karten[id].due <= t); }
+  function stufenLektionen(st) { return LEKTIONEN.filter(l => l.stufe === st && !l.bald); }
+  function stufeKomplett(st) { return LEKTIONEN.filter(l => l.stufe === st).every(l => !l.bald && S.lektionen[l.id] && S.lektionen[l.id].fertig); }
+  function stufeBestanden(st) { return !!(S.stufen[st] && S.stufen[st].bestanden); }
   function gelernte() { return Object.keys(S.karten).filter(id => WORT[id]); }
 
   // ------------------------------------------------------------------ Sprache (TTS)
@@ -189,6 +193,12 @@
       </div>
 
       <div class="sektion-titel">2 · Weiterlernen</div>
+      ${KURS.stufen.filter(st => stufeKomplett(st.id) && !stufeBestanden(st.id)).map(st => `<div class="karte akzent" style="border-left-color:var(--blau)">
+          <div class="klein">Alle Lektionen von ${st.id} geschafft!</div>
+          <h2>${st.id}-Abschlusstest</h2>
+          <p class="klein">22 gemischte Aufgaben aus allen Lektionen. Ab 80 % hast du die Stufe ${st.id} erreicht.</p>
+          <button class="btn breit" data-stufentest="${st.id}">Test starten</button>
+        </div>`).join("")}
       ${n ? `<div class="karte">
           <div class="klein">Lektion ${n.nr} · ${n.stufe}</div>
           <h2>${esc(n.titel)}</h2>
@@ -200,6 +210,7 @@
     `;
     const w = $("#h-wdh"); if (w) w.onclick = () => starteWiederholung();
     const l = $("#h-lekt"); if (l) l.onclick = () => zeige("lektion", n.id);
+    app.querySelectorAll("[data-stufentest]").forEach(b => b.onclick = () => starteStufentest(b.dataset.stufentest));
   }
 
   // ------------------------------------------------------------------ Seite: Kurs
@@ -226,9 +237,18 @@
                 ${rechts}
               </button>`;
       });
+      if (!ls.some(l => l.bald)) {
+        const z = S.stufen[st.id], bereit = stufeKomplett(st.id);
+        h += `<button class="lektion ${z && z.bestanden ? "fertig" : bereit ? "aktuell" : "gesperrt"}" data-stufentest="${st.id}" ${bereit || (z && z.bestanden) ? "" : "disabled"}>
+                <span class="nr">★</span>
+                <span class="wachsen"><span class="titel">${st.id}-Abschlusstest</span><br><span class="klein">${z && z.bestanden ? "Bestanden mit " + z.best + " %" : bereit ? "Bereit – zeig, was du kannst!" : "Nach allen " + ls.length + " Lektionen"}</span></span>
+                ${z && z.bestanden ? '<span class="klein">🏅</span>' : bereit ? '<span class="klein">los →</span>' : '<span class="klein">🔒</span>'}
+              </button>`;
+      }
     });
     app.innerHTML = h;
     app.querySelectorAll("[data-lekt]").forEach(b => b.onclick = () => zeige("lektion", b.dataset.lekt));
+    app.querySelectorAll("[data-stufentest]").forEach(b => b.onclick = () => starteStufentest(b.dataset.stufentest));
   }
 
   // ------------------------------------------------------------------ Seite: Lektion (Intro)
@@ -347,7 +367,23 @@
     return mischen(st);
   }
 
+  function bausteineStufe(st) {
+    const out = [];
+    stufenLektionen(st).forEach((l, i) => {
+      const [w1, w2] = zufall(l.woerter, 2);
+      const typen = [() => mcAusWort(w1, "sv-de"), () => mcAusWort(w1, "de-sv"), () => hoerenAusWort(w1), () => ({ typ: "tippen", wortId: w1.id })];
+      out.push(typen[i % 4]());
+      out.push(i % 2 ? grammatikMc(zufall(l.grammatik.uebungen, 1)[0]) : { typ: "tippen", wortId: w2.id });
+    });
+    zufall(stufenLektionen(st), 2).forEach(l => { const sb = zufall(l.satzbau, 1)[0]; out.push({ typ: "satzbau", sv: sb.sv, de: sb.de, extra: sb.extra || [] }); });
+    return mischen(out);
+  }
+
   // ------------------------------------------------------------------ Sitzungen
+  function starteStufentest(st) {
+    sitzung = { art: "stufe", stufe: st, schritte: bausteineStufe(st), i: 0, punkte: 0, max: 0, fehlerWoerter: new Set() };
+    zeige("uebung"); schritt();
+  }
   function starteLektion(l) {
     sitzung = { art: "lektion", lekt: l, schritte: bausteineLektion(l), i: 0, nachholen: new Set(), phaseTest: false };
     zeige("uebung"); schritt();
@@ -386,7 +422,7 @@
   function kopf() {
     const s = sitzung;
     const proz = Math.round(s.i / s.schritte.length * 100);
-    const titel = { lektion: "Lektion " + (s.lekt && s.lekt.nr), abschluss: "Abschlusstest", einstufung: "Einstufungstest", wdh: "Wiederholen", frei: "Freies Üben" }[s.art];
+    const titel = { lektion: "Lektion " + (s.lekt && s.lekt.nr), abschluss: "Abschlusstest", einstufung: "Einstufungstest", stufe: (s.stufe || "") + "-Abschlusstest", wdh: "Wiederholen", frei: "Freies Üben" }[s.art];
     return `<div class="fortschritt"><button class="schliessen" id="x" aria-label="Beenden">×</button>
             <div class="balken"><div style="width:${proz}%"></div></div><span class="klein">${esc(titel)}</span></div>`;
   }
@@ -670,6 +706,37 @@
     }
     const proz = s.max ? Math.round(s.punkte / s.max * 100) : 100;
 
+    if (s.art === "stufe") {
+      const ok = proz >= BESTANDEN * 100;
+      s.fehlerWoerter.forEach(id => { const k = S.karten[id]; if (k) { k.box = 1; k.due = heute(); } });
+      if (ok) {
+        const alt = S.stufen[s.stufe] || {};
+        S.stufen[s.stufe] = { bestanden: true, best: Math.max(proz, alt.best || 0), datum: alt.datum || heute() };
+      }
+      speichern();
+      const st = KURS.stufen.find(x => x.id === s.stufe);
+      app.innerHTML = ok ? `
+        <div class="karte ergebnis urkunde">
+          <div class="klein" style="letter-spacing:.12em;text-transform:uppercase">Grattis!</div>
+          <div class="urkunde-stufe">${s.stufe}</div>
+          <h1>${esc(st.titel)}</h1>
+          <p>Du hast die Stufe ${s.stufe} geschafft – mit <b>${proz} %</b>.</p>
+          <p class="klein">Du kannst dich vorstellen, einkaufen, nach dem Weg fragen, über Wetter, Wohnung, Familie und Hobbys sprechen.</p>
+          <p class="sv" style="margin:0">Bra jobbat – fortsätt så!</p>
+        </div>
+        <button class="btn breit gelb" id="e-weiter">Fertig</button>` : `
+        <div class="karte ergebnis">
+          <div class="gross">💪</div>
+          <h1>Fast geschafft</h1>
+          <div class="prozent">${proz} %</div>
+          <p class="klein">${s.punkte} von ${s.max} richtig</p>
+          <p>Für die Stufe ${s.stufe} braucht es 80 %. Die falschen Wörter liegen jetzt wieder vorne im Karteikasten – wiederhole sie und versuch es nochmal.</p>
+        </div>
+        <button class="btn breit" id="e-weiter">Fertig</button>`;
+      $("#e-weiter").onclick = () => { sitzung = null; zeige("heute"); };
+      return;
+    }
+
     if (s.art === "abschluss" || s.art === "einstufung") {
       const l = s.lekt;
       const ok = proz >= BESTANDEN * 100;
@@ -765,7 +832,7 @@
       </div>
 
       <div class="karte">
-        <h3>Stufe A1</h3>
+        <h3>Stufe A1 ${stufeBestanden("A1") ? "🏅" : ""}</h3>
         <div class="klein">${a1f} von ${a1.length} Lektionen</div>
         <div class="ziel-balken"><div style="width:${Math.round(a1f / a1.length * 100)}%"></div></div>
       </div>
