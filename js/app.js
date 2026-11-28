@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "1.4.0";
+  const APP_VERSION = "1.4.1";
   const SPEICHER = "hejhej-v1";
   const INTERVALLE = [0, 1, 3, 7, 14, 30]; // Tage je Kasten 1–5
   const BESTANDEN = 0.8;
@@ -1050,7 +1050,8 @@
     return null;
   }
 
-  const freieLektionen = () => LEKTIONEN.filter(l => !l.bald && lektionFrei(l));
+  // nur abgeschlossene Lektionen – geübt wird, was schon gelernt wurde
+  const freieLektionen = () => LEKTIONEN.filter(l => !l.bald && S.lektionen[l.id] && S.lektionen[l.id].fertig);
   const freieWoerter = () => freieLektionen().reduce((a, l) => a.concat(l.woerter), []);
   function freieSaetze() {
     const out = [];
@@ -1101,16 +1102,16 @@
     const gr = fl.reduce((n, l) => n + l.grammatik.uebungen.length, 0);
     const bereiche = [
       ["ueb-aussprache", "🗣️", "Aussprache", `${KURS.laute.length} Laute · Hören & Nachsprechen`],
-      ["ueb-grammatik", "💡", "Grammatik", `${fl.length} Themen · ${gr} Übungen`],
+      ["ueb-grammatik", "💡", "Grammatik", `${fl.length} ${fl.length === 1 ? "Thema" : "Themen"} · ${gr} Übungen`],
       ["ueb-saetze", "🧩", "Sätze bauen", `${satzbauPool().length} Sätze`],
       ["ueb-hoeren", "👂", "Hören & Diktat", `${freieSaetze().length} Sätze`],
-      ["ueb-dialoge", "💬", "Dialoge lesen", `${fl.length} Dialoge · Wörter antippen`],
+      ["ueb-dialoge", "💬", "Dialoge lesen", `${fl.length} ${fl.length === 1 ? "Dialog" : "Dialoge"} · Wörter antippen`],
       ["ueb-kultur", "🇸🇪", "Kultur", `${fl.length} Kärtchen`]
     ];
     app.innerHTML = `
       <h1>Üben</h1>
-      <p class="klein">Öva – gezielt trainieren. Hier ist alles aus deinen freigeschalteten Lektionen (${fl.length} von ${alle.length}). Mit jeder neuen Lektion kommt mehr dazu.</p>
-      ${bereiche.map(([z, ic, t, sub]) => `<button class="lektion" data-nav="${z}">
+      <p class="klein">Öva – gezielt trainieren. Hier ist alles aus deinen abgeschlossenen Lektionen (${fl.length} von ${alle.length}). Mit jeder geschafften Lektion kommt mehr dazu.</p>
+      ${!fl.length ? `<div class="karte leer-zustand"><div class="gross">🧩</div><h2>Noch nichts zu üben</h2><p class="klein">Schließ deine erste Lektion ab – dann findest du hier Aussprache, Grammatik, Sätze, Hören, Dialoge und Kultur daraus.</p><button class="btn" data-nav="kurs">Zum Kurs</button></div>` : bereiche.map(([z, ic, t, sub]) => `<button class="lektion" data-nav="${z}">
           <span class="nr ic">${ic}</span>
           <span class="wachsen"><span class="titel">${t}</span><br><span class="klein">${sub}</span></span>
           <span class="klein">→</span>

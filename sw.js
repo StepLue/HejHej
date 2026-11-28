@@ -1,6 +1,6 @@
 // Hej hej! – Service Worker
 // Bei jedem Update VERSION erhöhen, damit alle Dateien neu geladen werden.
-const VERSION = "1.4.0";
+const VERSION = "1.4.1";
 const CACHE = "hejhej-" + VERSION;
 const DATEIEN = [
   "./",
