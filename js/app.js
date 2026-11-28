@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "1.0.0";
+  const APP_VERSION = "1.1.0";
   const SPEICHER = "hejhej-v1";
   const INTERVALLE = [0, 1, 3, 7, 14, 30]; // Tage je Kasten 1–5
   const BESTANDEN = 0.8;

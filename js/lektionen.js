@@ -249,9 +249,190 @@ window.KURS = {
     },
 
     // ------------------------------------------------------------------ geplante Lektionen
-    { id: "L5", nr: 5, stufe: "A1", titel: "Einkaufen & Preise", sv: "I affären", bald: true },
-    { id: "L6", nr: 6, stufe: "A1", titel: "Wohnen & Zuhause", sv: "Hemma", bald: true },
-    { id: "L7", nr: 7, stufe: "A1", titel: "Tagesablauf & Wochentage", sv: "En vanlig dag", bald: true },
+    // ------------------------------------------------------------------ L5
+    {
+      id: "L5", nr: 5, stufe: "A1",
+      titel: "Einkaufen & Preise",
+      sv: "I affären",
+      ziel: "Ich kann beim Einkaufen nach Preisen fragen, Mengen nennen und bezahlen.",
+      woerter: [
+        { id: "l5-affar", sv: "affär", art: "en", best: "affären", pl: "affärer", de: "Geschäft, Laden" },
+        { id: "l5-krona", sv: "krona", art: "en", best: "kronan", pl: "kronor", de: "Krone (Geld)", tipp: "Abgekürzt „kr“ oder „SEK“." },
+        { id: "l5-apple", sv: "äpple", art: "ett", best: "äpplet", pl: "äpplen", de: "Apfel" },
+        { id: "l5-banan", sv: "banan", art: "en", best: "bananen", pl: "bananer", de: "Banane" },
+        { id: "l5-brod", sv: "bröd", art: "ett", best: "brödet", pl: "bröd", de: "Brot" },
+        { id: "l5-ost", sv: "ost", art: "en", best: "osten", pl: "ostar", de: "Käse" },
+        { id: "l5-pase", sv: "påse", art: "en", best: "påsen", pl: "påsar", de: "Tüte" },
+        { id: "l5-hurmycket", sv: "Hur mycket kostar det?", de: "Wie viel kostet das?" },
+        { id: "l5-dyr", sv: "dyr", de: "teuer" },
+        { id: "l5-billig", sv: "billig", de: "billig, günstig" },
+        { id: "l5-tar", sv: "jag tar", de: "ich nehme", bsp: "Jag tar två bananer.", bspDe: "Ich nehme zwei Bananen." },
+        { id: "l5-kort", sv: "Kan jag betala med kort?", de: "Kann ich mit Karte bezahlen?" },
+        { id: "l5-20", sv: "tjugo", de: "zwanzig", tipp: "tj klingt wie das „ch“ in „ich“: „chügo“." },
+        { id: "l5-100", sv: "hundra", de: "hundert" }
+      ],
+      grammatik: {
+        titel: "Die Mehrzahl – fünf Gruppen",
+        text: "Die Mehrzahl hat im Schwedischen fünf Endungen. Keine Sorge – man lernt sie am besten mit den Wörtern:\n\n1. -or: en krona → kronor (en-Wörter auf -a)\n2. -ar: en ost → ostar, en påse → påsar\n3. -er: en banan → bananer\n4. -n: ett äpple → äpplen (ett-Wörter auf Vokal)\n5. keine Endung: ett bröd → bröd, ett barn → barn (ett-Wörter auf Konsonant)\n\nFaustregel: ett-Wort mit Konsonant am Ende → Mehrzahl bleibt gleich.",
+        uebungen: [
+          { frage: "en krona → två ___", optionen: ["kronor", "kronar", "kronen"], richtig: 0 },
+          { frage: "en ost → två ___", optionen: ["ostar", "oster", "ostor"], richtig: 0 },
+          { frage: "ett äpple → tre ___", optionen: ["äpplen", "äpplar", "äppler"], richtig: 0 },
+          { frage: "ett bröd → två ___", optionen: ["bröd", "bröden", "brödar"], richtig: 0 },
+          { frage: "en banan → fem ___", optionen: ["bananer", "bananar", "bananor"], richtig: 0 }
+        ]
+      },
+      aussprache: "Der tj-Laut in „tjugo“ klingt fast wie das deutsche „ch“ in „ich“. Bei „kort“ bleibt das k hart, weil ein o folgt.",
+      satzbau: [
+        { sv: "Hur mycket kostar osten", de: "Wie viel kostet der Käse", extra: ["är"] },
+        { sv: "Jag tar två äpplen", de: "Ich nehme zwei Äpfel", extra: ["äpple"] },
+        { sv: "Kan jag betala med kort", de: "Kann ich mit Karte bezahlen", extra: ["har"] }
+      ],
+      dialog: {
+        titel: "Auf dem Markt",
+        zeilen: [
+          { wer: "Verkäufer", sv: "Hej! Vad vill du ha?", de: "Hallo! Was möchtest du?" },
+          { wer: "Kundin", sv: "Hej! Hur mycket kostar ett äpple?", de: "Hallo! Wie viel kostet ein Apfel?" },
+          { wer: "Verkäufer", sv: "Fem kronor styck.", de: "Fünf Kronen pro Stück." },
+          { wer: "Kundin", sv: "Då tar jag fyra äpplen och en ost.", de: "Dann nehme ich vier Äpfel und einen Käse." },
+          { wer: "Verkäufer", sv: "Det blir hundra kronor. Vill du ha en påse?", de: "Das macht hundert Kronen. Möchtest du eine Tüte?" },
+          { wer: "Kundin", sv: "Nej tack. Kan jag betala med kort?", de: "Nein danke. Kann ich mit Karte bezahlen?" },
+          { wer: "Verkäufer", sv: "Ja, självklart.", de: "Ja, selbstverständlich." }
+        ],
+        fragen: [
+          { frage: "Was kostet ein Apfel?", optionen: ["5 Kronen", "4 Kronen", "100 Kronen"], richtig: 0 },
+          { frage: "Wie viele Äpfel kauft die Kundin?", optionen: ["vier", "fünf", "zwei"], richtig: 0 },
+          { frage: "Möchte sie eine Tüte?", optionen: ["nein", "ja"], richtig: 0 },
+          { frage: "Wie bezahlt sie?", optionen: ["mit Karte", "bar", "gar nicht"], richtig: 0 }
+        ]
+      },
+      kultur: {
+        titel: "Fast ohne Bargeld",
+        text: "Schweden ist eines der bargeldärmsten Länder der Welt. Man zahlt mit Karte oder per Handy mit „Swish“. Manche Läden schreiben sogar an die Tür: „Vi tar inte emot kontanter“ – wir nehmen kein Bargeld."
+      }
+    },
+
+    // ------------------------------------------------------------------ L6
+    {
+      id: "L6", nr: 6, stufe: "A1",
+      titel: "Wohnen & Zuhause",
+      sv: "Hemma",
+      ziel: "Ich kann meine Wohnung beschreiben und sagen, wo etwas steht.",
+      woerter: [
+        { id: "l6-hus", sv: "hus", art: "ett", best: "huset", pl: "hus", de: "Haus" },
+        { id: "l6-lagenhet", sv: "lägenhet", art: "en", best: "lägenheten", pl: "lägenheter", de: "Wohnung" },
+        { id: "l6-rum", sv: "rum", art: "ett", best: "rummet", pl: "rum", de: "Zimmer" },
+        { id: "l6-kok", sv: "kök", art: "ett", best: "köket", pl: "kök", de: "Küche", tipp: "k vor ö wird weich: klingt wie „chöök“." },
+        { id: "l6-badrum", sv: "badrum", art: "ett", best: "badrummet", pl: "badrum", de: "Badezimmer" },
+        { id: "l6-sovrum", sv: "sovrum", art: "ett", best: "sovrummet", pl: "sovrum", de: "Schlafzimmer", tipp: "sova = schlafen, rum = Zimmer" },
+        { id: "l6-bord", sv: "bord", art: "ett", best: "bordet", pl: "bord", de: "Tisch" },
+        { id: "l6-stol", sv: "stol", art: "en", best: "stolen", pl: "stolar", de: "Stuhl" },
+        { id: "l6-sang", sv: "säng", art: "en", best: "sängen", pl: "sängar", de: "Bett" },
+        { id: "l6-tradgard", sv: "trädgård", art: "en", best: "trädgården", pl: "trädgårdar", de: "Garten", tipp: "Das erste d ist stumm: „trä-gord“." },
+        { id: "l6-bor", sv: "jag bor", de: "ich wohne", bsp: "Jag bor i en lägenhet.", bspDe: "Ich wohne in einer Wohnung." },
+        { id: "l6-finns", sv: "det finns", de: "es gibt", bsp: "Det finns tre rum.", bspDe: "Es gibt drei Zimmer." },
+        { id: "l6-stor", sv: "stor", de: "groß" },
+        { id: "l6-liten", sv: "liten", de: "klein" }
+      ],
+      grammatik: {
+        titel: "det finns – und wo ist was?",
+        text: "„Es gibt“ heißt det finns:\nDet finns ett kök. – Es gibt eine Küche.\nFinns det en trädgård? – Gibt es einen Garten?\n\nWichtige Ortswörter:\ni – in: i köket (in der Küche)\npå – auf: på bordet (auf dem Tisch)\nunder – unter: under sängen\nbredvid – neben: bredvid stolen\n\nAchtung: Hinter i, på usw. steht meist die bestimmte Form (köket, bordet).",
+        uebungen: [
+          { frage: "Es gibt eine Küche.", optionen: ["Det finns ett kök.", "Det finns en kök.", "Det är finns ett kök."], richtig: 0 },
+          { frage: "Koppen står ___ bordet.", optionen: ["på", "i", "under"], richtig: 0, de: "Die Tasse steht auf dem Tisch." },
+          { frage: "Vi bor ___ en lägenhet.", optionen: ["i", "på", "bredvid"], richtig: 0, de: "Wir wohnen in einer Wohnung." },
+          { frage: "Katten ligger ___ sängen.", optionen: ["under", "på", "i"], richtig: 0, de: "Die Katze liegt unter dem Bett." },
+          { frage: "Stolen står ___ bordet.", optionen: ["bredvid", "i", "under"], richtig: 0, de: "Der Stuhl steht neben dem Tisch." }
+        ]
+      },
+      aussprache: "k wird vor e, i, y, ä und ö weich wie das „ch“ in „ich“: kök, kyrka. Vor a, o, u, å bleibt es hart: kopp, kaka.",
+      satzbau: [
+        { sv: "Jag bor i en lägenhet", de: "Ich wohne in einer Wohnung", extra: ["på"] },
+        { sv: "Det finns tre rum", de: "Es gibt drei Zimmer", extra: ["är"] },
+        { sv: "Stolen står bredvid bordet", de: "Der Stuhl steht neben dem Tisch", extra: ["under"] }
+      ],
+      dialog: {
+        titel: "Die neue Wohnung",
+        zeilen: [
+          { wer: "Lisa", sv: "Hej! Hur är din nya lägenhet?", de: "Hallo! Wie ist deine neue Wohnung?" },
+          { wer: "Erik", sv: "Den är jättefin! Det finns tre rum och ett stort kök.", de: "Sie ist super schön! Es gibt drei Zimmer und eine große Küche." },
+          { wer: "Lisa", sv: "Finns det en trädgård?", de: "Gibt es einen Garten?" },
+          { wer: "Erik", sv: "Nej, men det finns en balkong.", de: "Nein, aber es gibt einen Balkon." },
+          { wer: "Lisa", sv: "Och var ligger lägenheten?", de: "Und wo liegt die Wohnung?" },
+          { wer: "Erik", sv: "I Göteborg, nära havet.", de: "In Göteborg, nahe am Meer." }
+        ],
+        fragen: [
+          { frage: "Wie viele Zimmer hat die Wohnung?", optionen: ["drei", "zwei", "vier"], richtig: 0 },
+          { frage: "Gibt es einen Garten?", optionen: ["Nein, aber einen Balkon.", "Ja, einen großen.", "Ja, und einen Balkon."], richtig: 0 },
+          { frage: "Wo liegt die Wohnung?", optionen: ["in Göteborg", "in Stockholm", "in Malmö"], richtig: 0 }
+        ]
+      },
+      kultur: {
+        titel: "Die roten Häuser",
+        text: "Die typischen roten Holzhäuser sind mit „Falu rödfärg“ gestrichen – einer Farbe aus den Resten der Kupfermine in Falun. Sie schützt das Holz und ist seit Jahrhunderten beliebt. Ein kleines Ferienhaus heißt „stuga“."
+      }
+    },
+
+    // ------------------------------------------------------------------ L7
+    {
+      id: "L7", nr: 7, stufe: "A1",
+      titel: "Tagesablauf & Wochentage",
+      sv: "En vanlig dag",
+      ziel: "Ich kann meinen Tag beschreiben und sagen, an welchem Tag ich etwas mache.",
+      woerter: [
+        { id: "l7-man", sv: "måndag", de: "Montag", tipp: "Wochentage schreibt man klein. Das g ist oft stumm: „månda“." },
+        { id: "l7-tis", sv: "tisdag", de: "Dienstag" },
+        { id: "l7-ons", sv: "onsdag", de: "Mittwoch", tipp: "Von Odin (Oden) – wie englisch „Wednesday“." },
+        { id: "l7-tors", sv: "torsdag", de: "Donnerstag", tipp: "Von Thor – wie „Donnerstag“ vom Donnergott." },
+        { id: "l7-fre", sv: "fredag", de: "Freitag" },
+        { id: "l7-lor", sv: "lördag", de: "Samstag", tipp: "Eigentlich „Waschtag“ – früher wurde samstags gebadet." },
+        { id: "l7-son", sv: "söndag", de: "Sonntag" },
+        { id: "l7-vaknar", sv: "jag vaknar", de: "ich wache auf", tipp: "Grundform: vakna" },
+        { id: "l7-ater", sv: "jag äter", de: "ich esse", tipp: "Grundform: äta" },
+        { id: "l7-arbetar", sv: "jag arbetar", de: "ich arbeite", tipp: "Grundform: arbeta. Umgangssprachlich auch „jobbar“." },
+        { id: "l7-sover", sv: "jag sover", de: "ich schlafe", tipp: "Grundform: sova" },
+        { id: "l7-frukost", sv: "frukost", art: "en", best: "frukosten", pl: "frukostar", de: "Frühstück" },
+        { id: "l7-morgon", sv: "på morgonen", de: "am Morgen", tipp: "Gesprochen etwa „po morronen“." },
+        { id: "l7-kvall", sv: "på kvällen", de: "am Abend" }
+      ],
+      grammatik: {
+        titel: "Das Verb steht an zweiter Stelle",
+        text: "Wie im Deutschen steht das Verb im Hauptsatz an Position 2:\n\nJag arbetar på måndag.\nPå måndag arbetar jag.\nIdag äter jag frukost klockan sju.\n\nBeginnt der Satz mit einer Zeitangabe, rutscht „jag“ hinter das Verb – genau wie bei „Am Montag arbeite ich“.\n\nDas Präsens endet fast immer auf -r: jag vaknar, du äter, hon sover.",
+        uebungen: [
+          { frage: "Am Montag arbeite ich.", optionen: ["På måndag arbetar jag.", "På måndag jag arbetar.", "Arbetar på måndag jag."], richtig: 0 },
+          { frage: "Am Abend esse ich.", optionen: ["På kvällen äter jag.", "På kvällen jag äter.", "Jag på kvällen äter."], richtig: 0 },
+          { frage: "Hon ___ frukost klockan sju.", optionen: ["äter", "äta", "ätan"], richtig: 0, de: "Sie frühstückt um sieben." },
+          { frage: "Welcher Tag kommt nach tisdag?", optionen: ["onsdag", "torsdag", "måndag"], richtig: 0 },
+          { frage: "Wochentage schreibt man im Schwedischen …", optionen: ["klein", "groß"], richtig: 0 }
+        ]
+      },
+      aussprache: "Bei den Wochentagen ist das g am Ende oft stumm: „månda, tisda, onsda“. Das kv in „kväll“ spricht man wie geschrieben.",
+      satzbau: [
+        { sv: "Jag arbetar på måndag", de: "Ich arbeite am Montag", extra: ["arbeta"] },
+        { sv: "På kvällen äter jag", de: "Am Abend esse ich", extra: ["äta"] },
+        { sv: "Idag vaknar jag klockan sex", de: "Heute wache ich um sechs Uhr auf", extra: ["vakna"] }
+      ],
+      dialog: {
+        titel: "Hast du Zeit?",
+        zeilen: [
+          { wer: "Anna", sv: "Hej Erik! Vad gör du på lördag?", de: "Hallo Erik! Was machst du am Samstag?" },
+          { wer: "Erik", sv: "På lördag arbetar jag.", de: "Am Samstag arbeite ich." },
+          { wer: "Anna", sv: "Och på söndag?", de: "Und am Sonntag?" },
+          { wer: "Erik", sv: "På söndag sover jag länge. Men på eftermiddagen har jag tid.", de: "Am Sonntag schlafe ich lange. Aber am Nachmittag habe ich Zeit." },
+          { wer: "Anna", sv: "Bra! Ska vi fika klockan tre?", de: "Gut! Wollen wir um drei Uhr Kaffee trinken gehen?" },
+          { wer: "Erik", sv: "Ja, gärna! Vi ses på söndag!", de: "Ja, gern! Wir sehen uns am Sonntag!" }
+        ],
+        fragen: [
+          { frage: "Was macht Erik am Samstag?", optionen: ["Er arbeitet.", "Er schläft lange.", "Er trinkt Kaffee."], richtig: 0 },
+          { frage: "Wann hat Erik Zeit?", optionen: ["Sonntagnachmittag", "Samstagabend", "Montagmorgen"], richtig: 0 },
+          { frage: "Was wollen die beiden machen?", optionen: ["fika um drei Uhr", "frühstücken um sieben", "arbeiten"], richtig: 0 }
+        ]
+      },
+      kultur: {
+        titel: "Fredagsmys & Lördagsgodis",
+        text: "Freitagabend ist „fredagsmys“: gemütlich mit der Familie vor dem Fernseher, oft mit Tacos und Chips. Und samstags gibt es für Kinder „lördagsgodis“ – Süßigkeiten aus der Selbstbedienungs-Theke."
+      }
+    },
     { id: "L8", nr: 8, stufe: "A1", titel: "Unterwegs & Weg fragen", sv: "Var ligger …?", bald: true },
     { id: "L9", nr: 9, stufe: "A1", titel: "Wetter, Jahreszeiten, Kleidung", sv: "Vädret", bald: true },
     { id: "L10", nr: 10, stufe: "A1", titel: "Freizeit & Hobbys", sv: "På fritiden", bald: true },

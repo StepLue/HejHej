@@ -24,4 +24,4 @@ Der Fortschritt bleibt erhalten (liegt im Browser-Speicher des Geräts).
 - `js/lektionen.js` – Lerninhalte (neue Lektionen werden hier ergänzt)
 - `sw.js`, `manifest.webmanifest`, `icons/` – PWA
 
-Version 1.0.0: Lektionen 1–4 (A1), Lektionen 5–20 als Vorschau.
+Version 1.1.0: Lektionen 1–7 (A1), Lektionen 8–20 als Vorschau.
